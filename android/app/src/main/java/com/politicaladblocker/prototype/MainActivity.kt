@@ -2,11 +2,14 @@ package com.politicaladblocker.prototype
 
 import android.Manifest
 import android.app.Activity
+import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Switch
@@ -20,9 +23,18 @@ import java.util.Locale
 
 class MainActivity : Activity() {
 
+    /** First-run setup steps, in order. The user sees only the first incomplete one. */
+    private enum class Step { ALLOW_ALERTS, NOTIFICATION_ACCESS, SILENCE_SMS_APP, DONE }
+
     private lateinit var settings: PrototypeSettings
+    private lateinit var setupView: View
+    private lateinit var mainView: View
     private lateinit var statusView: TextView
     private lateinit var logView: TextView
+
+    // Set once the user has been sent to a step's settings screen; if they come back with the step
+    // still incomplete, extra help is shown (e.g. Android's "restricted setting" block).
+    private val attempted = mutableSetOf<Step>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,12 +43,181 @@ class MainActivity : Activity() {
         Alerts.ensureChannel(this)
         settings = PrototypeSettings(this)
 
+        setupView = findViewById(R.id.setup)
+        mainView = findViewById(R.id.main)
         statusView = findViewById(R.id.status)
         logView = findViewById(R.id.log)
         findViewById<TextView>(R.id.version).text = versionLabel()
-        val keywords = findViewById<EditText>(R.id.keywords).apply { setText(settings.keywordsText) }
-        val senders = findViewById<EditText>(R.id.senders).apply { setText(settings.sendersText) }
 
+        findViewById<Button>(R.id.step_action).setOnClickListener { onStepAction() }
+        findViewById<Button>(R.id.step_secondary).setOnClickListener { onStepSecondary() }
+        bindMainControls()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        EventLog.onChange = { render() }
+        render()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        EventLog.onChange = null
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        render()
+    }
+
+    private fun render() {
+        val step = currentStep()
+        setupView.visibility = if (step == Step.DONE) View.GONE else View.VISIBLE
+        mainView.visibility = if (step == Step.DONE) View.VISIBLE else View.GONE
+        if (step == Step.DONE) renderMain() else renderStep(step)
+    }
+
+    // ---- Setup ----
+
+    private fun currentStep(): Step = when {
+        !NotificationManagerCompat.from(this).areNotificationsEnabled() -> Step.ALLOW_ALERTS
+        packageName !in NotificationManagerCompat.getEnabledListenerPackages(this) -> Step.NOTIFICATION_ACCESS
+        !smsAppSilenced() -> Step.SILENCE_SMS_APP
+        else -> Step.DONE
+    }
+
+    private fun renderStep(step: Step) {
+        val smsApp = smsAppLabel()
+        val retrying = step in attempted
+        val (title, text, action) = when (step) {
+            Step.ALLOW_ALERTS -> Triple(
+                "Allow Squelch's alerts",
+                "Squelch alerts you when a real message arrives, so it needs permission to show notifications.",
+                "Allow notifications",
+            )
+            Step.NOTIFICATION_ACCESS -> Triple(
+                "Allow device & app notifications",
+                "Please allow this app to sit in between your messaging app so that we can silently move " +
+                    "unwanted messages to the spam folder.",
+                "Open notification settings",
+            )
+            Step.SILENCE_SMS_APP -> Triple(
+                "Silence $smsApp",
+                "Squelch now alerts you to real messages itself. Set $smsApp's incoming-message " +
+                    "notifications to Silent (not Off) so spam never makes a sound.",
+                "Open $smsApp settings",
+            )
+            Step.DONE -> return
+        }
+        findViewById<TextView>(R.id.step_counter).text = "Step ${step.ordinal + 1} of ${Step.DONE.ordinal}"
+        findViewById<TextView>(R.id.step_title).text = title
+        findViewById<TextView>(R.id.step_text).text = text
+        findViewById<Button>(R.id.step_action).text = action
+
+        // Extra help appears only if the user came back without finishing the step.
+        val hint = findViewById<TextView>(R.id.step_hint)
+        val secondary = findViewById<Button>(R.id.step_secondary)
+        val (hintText, secondaryText) = when {
+            step == Step.NOTIFICATION_ACCESS && retrying -> Pair(
+                "Switch greyed out or blocked as a \"restricted setting\"? Android does this for apps installed " +
+                    "outside the Play Store. Open Squelch's app info, tap ⋮ in the top corner, choose " +
+                    "\"Allow restricted settings\", then try again.",
+                "Open app info",
+            )
+            step == Step.SILENCE_SMS_APP -> Pair(
+                if (settings.observedSmsImportance > NotificationManager.IMPORTANCE_LOW) {
+                    "The last message still made a sound, so $smsApp isn't silent yet."
+                } else {
+                    "Once it's set to Silent, come back and tap below."
+                },
+                "Done, it's set to Silent",
+            )
+            else -> Pair(null, null)
+        }
+        hint.text = hintText
+        hint.visibility = if (hintText == null) View.GONE else View.VISIBLE
+        secondary.text = secondaryText
+        secondary.visibility = if (secondaryText == null) View.GONE else View.VISIBLE
+    }
+
+    private fun onStepAction() {
+        val step = currentStep()
+        attempted += step
+        when (step) {
+            Step.ALLOW_ALERTS ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    shouldAskForPostNotifications()
+                ) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+                } else {
+                    openAppNotificationSettings(packageName)
+                }
+            Step.NOTIFICATION_ACCESS -> openNotificationAccessSettings()
+            Step.SILENCE_SMS_APP -> SmsApps.defaultPackage(this)?.let(::openAppNotificationSettings)
+                ?: Toast.makeText(this, "No messaging app found", Toast.LENGTH_SHORT).show()
+            Step.DONE -> Unit
+        }
+    }
+
+    private fun onStepSecondary() {
+        when (currentStep()) {
+            Step.NOTIFICATION_ACCESS -> startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+            )
+            Step.SILENCE_SMS_APP -> {
+                settings.confirmSmsAppSilenced()
+                render()
+            }
+            else -> Unit
+        }
+    }
+
+    // The system dialog can only be shown until the user denies twice; after that, send them to Settings.
+    private fun shouldAskForPostNotifications() =
+        Step.ALLOW_ALERTS !in attempted || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+
+    /** Silent if the last observed SMS notification was silent; otherwise trust the user's confirmation. */
+    private fun smsAppSilenced(): Boolean {
+        val observed = settings.observedSmsImportance
+        if (observed != PrototypeSettings.UNKNOWN_IMPORTANCE) return observed <= NotificationManager.IMPORTANCE_LOW
+        return settings.smsSilencedConfirmed
+    }
+
+    private fun smsAppLabel(): String {
+        val pkg = SmsApps.defaultPackage(this) ?: return "your messaging app"
+        return try {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+        } catch (e: Exception) {
+            "your messaging app"
+        }
+    }
+
+    private fun openNotificationAccessSettings() {
+        // Android 11+ can open Squelch's own toggle directly instead of the full list.
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
+                Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                ComponentName(this, SmsNotificationListener::class.java).flattenToString(),
+            )
+        } else {
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+        }
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+    }
+
+    private fun openAppNotificationSettings(pkg: String) {
+        startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg))
+    }
+
+    // ---- Main screen (after setup) ----
+
+    private fun bindMainControls() {
+        val keywords = findViewById<EditText>(R.id.keywords).apply { setText(settings.keywordsText) }
+        val senders = findViewById<EditText>(R.id.senders)
         findViewById<Switch>(R.id.realert).apply {
             isChecked = settings.realertAllowed
             setOnCheckedChangeListener { _, checked -> settings.realertAllowed = checked }
@@ -45,11 +226,6 @@ class MainActivity : Activity() {
             isChecked = settings.hideOriginal
             setOnCheckedChangeListener { _, checked -> settings.hideOriginal = checked }
         }
-
-        findViewById<Button>(R.id.grant_access).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        }
-        findViewById<Button>(R.id.mute_sms_app).setOnClickListener { openSmsAppNotificationSettings() }
         findViewById<Button>(R.id.save).setOnClickListener {
             settings.keywordsText = keywords.text.toString()
             settings.sendersText = senders.text.toString()
@@ -62,66 +238,24 @@ class MainActivity : Activity() {
             startActivity(Intent.createChooser(send, "Share log"))
         }
         findViewById<Button>(R.id.clear_log).setOnClickListener { EventLog.clear() }
-
-        // Ask once per launch. Asking from onResume would loop: the permission dialog pauses and resumes us.
-        requestPostNotificationsIfNeeded()
     }
 
-    override fun onResume() {
-        super.onResume()
-        EventLog.onChange = ::renderLog
+    private fun renderMain() {
         // "Report spam" may have added senders while we were in the background.
-        findViewById<EditText>(R.id.senders).setText(settings.sendersText)
-        renderLog()
-        renderStatus()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        EventLog.onChange = null
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        renderStatus()
-    }
-
-    private fun renderStatus() {
-        val accessGranted = packageName in NotificationManagerCompat.getEnabledListenerPackages(this)
+        val senders = findViewById<EditText>(R.id.senders)
+        if (!senders.hasFocus()) senders.setText(settings.sendersText)
         statusView.text = buildString {
-            appendLine("Notification access: ${if (accessGranted) "granted" else "NOT GRANTED"}")
             appendLine("Listener connected:  ${SmsNotificationListener.isConnected}")
-            appendLine("Can post alerts:     ${if (canPostNotifications()) "yes" else "NO"}")
-            append("Default SMS app:     ${SmsApps.defaultPackage(this@MainActivity) ?: "unknown"}")
+            appendLine("SMS app:             ${SmsApps.defaultPackage(this@MainActivity) ?: "unknown"}")
+            append("SMS app importance:  ${settings.observedSmsImportance.takeIf { it != PrototypeSettings.UNKNOWN_IMPORTANCE } ?: "not seen yet"}")
         }
+        logView.text = EventLog.snapshot().joinToString("\n").ifEmpty { "No events yet." }
     }
 
-    /** e.g. "v0.2.0 (build 2) · installed Oct 15 20:41", so each sideloaded build is identifiable. */
+    /** e.g. "v0.5.0 (build 5) · installed Oct 15 20:41", so each sideloaded build is identifiable. */
     private fun versionLabel(): String {
         val info = packageManager.getPackageInfo(packageName, 0)
         val installed = SimpleDateFormat("MMM d HH:mm", Locale.US).format(Date(info.lastUpdateTime))
         return "v${info.versionName} (build ${PackageInfoCompat.getLongVersionCode(info)}) · installed $installed"
-    }
-
-    private fun renderLog() {
-        logView.text = EventLog.snapshot().joinToString("\n").ifEmpty { "No events yet." }
-    }
-
-    private fun openSmsAppNotificationSettings() {
-        val smsPackage = SmsApps.defaultPackage(this)
-        if (smsPackage == null) {
-            Toast.makeText(this, "No default SMS app found", Toast.LENGTH_SHORT).show()
-            return
-        }
-        startActivity(
-            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, smsPackage)
-        )
-    }
-
-    private fun canPostNotifications() = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-
-    private fun requestPostNotificationsIfNeeded() {
-        if (!canPostNotifications()) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
 }

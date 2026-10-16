@@ -172,6 +172,12 @@ Everything runs locally. The **only** network use is the optional download of th
 - [x] Version shown at the top of the app. Bump `versionCode`/`versionName` in `android/app/build.gradle.kts` for every build.
 - [x] **Report spam** on every allowed message: blocks the sender, saves the message locally, dismisses both notifications (v0.3.0)
 - [x] Detects when the SMS app isn't actually silent (warning in the log) (v0.3.0)
+- [x] Guided first-run setup in the prototype (v0.5.0):
+  - **One step per screen:** a step counter, title, why-text, and one button. Nothing else is visible until all 3 steps are done.
+  - **Auto-advance:** each step advances when the user returns from Settings.
+  - **Shortcut:** step 2 opens Squelch's own notification-access toggle directly.
+  - **Extra help:** the "restricted settings" hint appears only if the user comes back without access.
+  - **Re-check:** step 3 re-opens if a later message shows the SMS app still makes sound.
 - [x] Local git repo; `samples/` and `apk/` are ignored
 - [x] Spam samples exported to `samples/` (findings in §3)
 - [x] License decided: public domain (The Unlicense)
