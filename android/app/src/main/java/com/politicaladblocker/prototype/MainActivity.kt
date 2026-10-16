@@ -8,6 +8,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
@@ -33,6 +35,11 @@ class MainActivity : Activity() {
     // Set once the user has been sent to a step's settings screen; if they come back with the step
     // still incomplete, extra help is shown (e.g. Android's "restricted setting" block).
     private val attempted = mutableSetOf<Step>()
+
+    // The step on screen last time we rendered, to detect a step that was just completed.
+    private var shownStep: Step? = null
+    private var celebrating = false
+    private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,13 +73,60 @@ class MainActivity : Activity() {
     }
 
     private fun render() {
+        if (celebrating) return
         val step = currentStep()
+        val previous = shownStep
+        shownStep = step
+        // Only steps completed while this screen was open get a "Done!" (not on every app launch).
+        if (previous != null && step.ordinal > previous.ordinal) celebrate(previous, step) else show(step)
+    }
+
+    private fun show(step: Step) {
         setupView.visibility = if (step == Step.DONE) View.GONE else View.VISIBLE
         mainView.visibility = if (step == Step.DONE) View.VISIBLE else View.GONE
         if (step == Step.DONE) renderMain() else renderStep(step)
     }
 
     // ---- Setup ----
+
+    /**
+     * Confirms a just-completed step. Intermediate steps auto-advance after a moment; finishing
+     * setup waits for a tap so the user reads what happens next.
+     */
+    private fun celebrate(completed: Step, next: Step) {
+        celebrating = true
+        setupView.visibility = View.VISIBLE
+        mainView.visibility = View.GONE
+        findViewById<View>(R.id.step_intro).visibility = View.GONE
+        findViewById<View>(R.id.step_hint).visibility = View.GONE
+        findViewById<View>(R.id.step_secondary).visibility = View.GONE
+        findViewById<TextView>(R.id.step_counter).text = "Step ${completed.ordinal + 1} of ${Step.DONE.ordinal} complete"
+        val title = findViewById<TextView>(R.id.step_title)
+        val text = findViewById<TextView>(R.id.step_text)
+        val action = findViewById<Button>(R.id.step_action)
+        if (next == Step.DONE) {
+            title.text = "✓ You're all set!"
+            text.text = "Squelch is now quietly working. Spam won't make a sound, and real messages will " +
+                "alert you as usual. Everything Squelch catches shows up under Messages Squelched."
+            action.text = "Show me"
+            action.visibility = View.VISIBLE
+        } else {
+            title.text = "✓ Done!"
+            text.text = when (completed) {
+                Step.ALLOW_ALERTS -> "Squelch can now let you know when a real message arrives."
+                else -> "Squelch can now see incoming messages and quietly set spam aside."
+            }
+            action.visibility = View.GONE
+            handler.postDelayed({ finishCelebrating() }, CELEBRATE_MS)
+        }
+    }
+
+    private fun finishCelebrating() {
+        if (!celebrating) return
+        celebrating = false
+        findViewById<View>(R.id.step_action).visibility = View.VISIBLE
+        render()
+    }
 
     private fun currentStep(): Step = when {
         !NotificationManagerCompat.from(this).areNotificationsEnabled() -> Step.ALLOW_ALERTS
@@ -138,6 +192,10 @@ class MainActivity : Activity() {
     }
 
     private fun onStepAction() {
+        if (celebrating) {
+            finishCelebrating()
+            return
+        }
         val step = currentStep()
         attempted += step
         when (step) {
@@ -251,5 +309,10 @@ class MainActivity : Activity() {
         val info = packageManager.getPackageInfo(packageName, 0)
         val installed = SimpleDateFormat("MMM d HH:mm", Locale.US).format(Date(info.lastUpdateTime))
         return "v${info.versionName} (build ${PackageInfoCompat.getLongVersionCode(info)}) · installed $installed"
+    }
+
+    private companion object {
+        /** How long a step's "Done!" stays up before moving on. */
+        const val CELEBRATE_MS = 1500L
     }
 }
