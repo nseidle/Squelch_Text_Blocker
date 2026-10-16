@@ -38,6 +38,11 @@ object Alerts {
             .setAutoCancel(true)
             .setContentIntent(original.contentIntent)
         original.actions?.forEach { builder.addAction(it) }
+        builder.addAction(
+            Notification.Action.Builder(
+                null, "Report spam", ReportSpamReceiver.pendingIntent(context, id, sbn.key, msg)
+            ).build()
+        )
         context.getSystemService(NotificationManager::class.java).notify(id, builder.build())
         return id
     }

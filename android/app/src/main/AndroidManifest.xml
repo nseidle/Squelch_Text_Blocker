@@ -29,6 +29,10 @@
             </intent-filter>
         </activity>
 
+        <receiver
+            android:name=".ReportSpamReceiver"
+            android:exported="false" />
+
         <service
             android:name=".SmsNotificationListener"
             android:exported="true"

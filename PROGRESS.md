@@ -315,11 +315,13 @@ Press 1. Allow the app for "Device and app notification". It's a big confirmatio
 App review:
 * Change the app name to "Squelch"
 * Add a version so I can monitor the changes. Let's put it at the top for now.
-* I'd like a female lips icon art with a finger in front of the lips. Like 1950s noir. But just black and white.
+* I'd like a female lips icon art with a finger in front of the lips. Like 1950s noir. But just black and white. Make the lips and finger a side profile view.
 
 
-* Once we grant access to notifications, make the button go away. Help the user progress and succeed one step at a time.
+* Once we grant access to notifications, make the button go away. Help the user progress and succeed one step at a time. Don't show any other settings or info until the user has completed all steps 
 * Register for a trademark
+* When a text message is allowed through, but is suspicious, the android os pops up a window that says 'report this message as spam and block?'. Can we either take over this pop up or piggy back on it so that our app can ingest the data for future blocking if the user presses 'report as spam'?
+* Change the 
 
 
 

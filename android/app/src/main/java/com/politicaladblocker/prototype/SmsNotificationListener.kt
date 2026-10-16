@@ -18,6 +18,11 @@ class SmsNotificationListener : NotificationListenerService() {
         @Volatile
         var isConnected = false
             private set
+
+        /** The connected listener, so other components can cancel SMS app notifications. */
+        @Volatile
+        var instance: SmsNotificationListener? = null
+            private set
     }
 
     // Newest message fingerprint per notification key, so updates without a new message are ignored.
@@ -29,6 +34,7 @@ class SmsNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         isConnected = true
+        instance = this
         EventLog.init(this)
         Alerts.ensureChannel(this)
         // Notifications already showing aren't new; don't re-alert when they're next updated.
@@ -40,6 +46,7 @@ class SmsNotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         isConnected = false
+        instance = null
         EventLog.add("Listener disconnected, requesting rebind")
         requestRebind(ComponentName(this, SmsNotificationListener::class.java))
     }
@@ -94,6 +101,12 @@ class SmsNotificationListener : NotificationListenerService() {
         if (selfCancelled.remove(sbn.key)) return
         // The SMS app dismissed its notification (e.g. the conversation was read), so dismiss ours too.
         reposted.remove(sbn.key)?.let { Alerts.cancel(this, it) }
+    }
+
+    /** Cancels the SMS app's notification after the user reported it as spam from our alert. */
+    fun cancelOriginal(key: String) {
+        reposted.remove(key)
+        cancelOwn(key)
     }
 
     private fun cancelOwn(key: String) {

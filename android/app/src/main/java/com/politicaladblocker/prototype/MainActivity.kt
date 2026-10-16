@@ -70,6 +70,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         EventLog.onChange = ::renderLog
+        // "Report spam" may have added senders while we were in the background.
+        findViewById<EditText>(R.id.senders).setText(settings.sendersText)
         renderLog()
         renderStatus()
     }
