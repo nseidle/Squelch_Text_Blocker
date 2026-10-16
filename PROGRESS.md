@@ -168,7 +168,7 @@ Everything runs locally. The **only** network use is the optional download of th
 - [x] Re-posted alert carries the original Reply action and opens the right conversation
 - [x] Measured latency: ~220 ms to callback, ~250 ms to cancel. Google Messages posts on `bugle_default_channel` with 2 actions.
 - [x] App name: **Squelch**
-- [x] Icon: 1950s-noir **side profile**, a woman's silhouette with a "shh" finger at her lips, black and white (v0.4.0)
+- [x] Icon: 1950s-noir **side profile** of full lips, mouth, and chin with a "shh" finger, both black on a white background, no eyes or nose (v0.6.1)
 - [x] Version shown at the top of the app. Bump `versionCode`/`versionName` in `android/app/build.gradle.kts` for every build.
 - [x] **Report spam** on every allowed message: blocks the sender, saves the message locally, dismisses both notifications (v0.3.0)
 - [x] Detects when the SMS app isn't actually silent (warning in the log) (v0.3.0)
@@ -178,6 +178,10 @@ Everything runs locally. The **only** network use is the optional download of th
   - **Shortcut:** step 2 opens Squelch's own notification-access toggle directly.
   - **Extra help:** the "restricted settings" hint appears only if the user comes back without access.
   - **Re-check:** step 3 re-opens if a later message shows the SMS app still makes sound.
+- [x] Testing controls removed (v0.7.0):
+  - **Fixed behaviors:** real messages always re-alert, and the SMS app's duplicate is always hidden.
+  - **Gone from the UI:** the Diagnostics section (status, log, share/clear). The event log still goes to logcat (`adb logcat -s SpamProto`).
+  - **Seeding:** `android/tools/seed-spam-box.ps1` fills the spam box from `samples/` over USB for demos.
 - [x] **Spam box** (v0.6.0):
   - **What's in it:** every blocked or reported message, with sender, time, text, and the reason ("Sender you reported", "Contains …").
   - **Not spam:** removes the message, unblocks the sender, and adds them to an allowlist that overrides all rules.
@@ -333,3 +337,5 @@ App review:
 * When a text message is allowed through, but is suspicious, the android os pops up a window that says 'report this message as spam and block?'. Can we either take over this pop up or piggy back on it so that our app can ingest the data for future blocking if the user presses 'report as spam'? → *answered in §7; Report spam button done (v0.3.0)*
 
 * Change the app icon to be side profile of lips and a finger both in black, with a white background. No eyes, nose, just lips and mouth, chin.
+
+Add onboarding text to the first step. Squelch runs locally and reports nothing. Squelch is free, open source, for the people and by the people. Nothing of 
