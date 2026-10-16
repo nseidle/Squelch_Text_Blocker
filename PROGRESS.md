@@ -178,6 +178,10 @@ Everything runs locally. The **only** network use is the optional download of th
   - **Shortcut:** step 2 opens Squelch's own notification-access toggle directly.
   - **Extra help:** the "restricted settings" hint appears only if the user comes back without access.
   - **Re-check:** step 3 re-opens if a later message shows the SMS app still makes sound.
+  - **No confirm button on step 3 (v0.8.1):**
+    - **On return:** Squelch reads the live importance of any SMS app notification on screen. Otherwise it assumes the user silenced the app and advances.
+    - **Safety net:** if a later text still makes sound, a "Spam may be making noise" notification (at most every 12 h) opens step 3 with fix-it help, including the Priority-conversation case.
+  - **Feedback:** each completed step shows "✓ Done!" for 1.5 s; finishing shows "✓ You're all set!" (v0.8.0).
 - [x] Testing controls removed (v0.7.0):
   - **Fixed behaviors:** real messages always re-alert, and the SMS app's duplicate is always hidden.
   - **Gone from the UI:** the Diagnostics section (status, log, share/clear). The event log still goes to logcat (`adb logcat -s SpamProto`).
