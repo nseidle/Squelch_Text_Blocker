@@ -1,77 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Squelch: 1950s-noir side profile, a woman's face in black silhouette (facing right) with a
-     "shh" finger pressed to her lips. Black and white only.
-     108dp adaptive-icon canvas; key artwork inside the 66dp safe circle centered at (54,54). -->
+<!-- Squelch: 1950s-noir side profile of full lips, mouth and chin (facing right) with a "shh"
+     finger pressed to the lips. Black on white only; a thin white edge separates the finger.
+     108dp adaptive-icon canvas; key artwork inside the safe circle centered at (54,54). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Face silhouette: forehead, nose, full lips, chin, neck -->
+    <!-- Lips, mouth and chin in profile (the face is cropped by the top, left and bottom edges) -->
     <path
         android:fillColor="#000000"
-        android:pathData="M38,0 C44,8 49,16 50,24 C50.5,27 49,29 49,31 C53,36 59,41 63,44 C63.5,46 60,47.5 57,48 C57,49.5 57.3,50.3 57.8,50.8 C61,50.8 66,52 68,55.2 C66.5,57 62.5,57.6 58.5,57.6 C62.5,58 67.5,59.5 67.5,61.8 C66.2,64.6 61,65.4 56.5,65 C59,67.3 61,70 60.5,72.8 C60,76 57.5,78.3 54.5,79.2 C51,80 47,80.5 45,83.5 C43.5,88 44,95 45,108 L0,108 L0,0 Z" />
+        android:pathData="M0,0 L44,0 C47,12 50.5,22 52,30 C52.5,33 52.5,36 53.5,38.5 C58,39 64,42 66.5,47 C64,50 59.5,51 55,51.3 C60,52 65.5,54 65.5,57 C64,61 58,64 52,64.5 C55.5,67.5 58.5,71 58,75.5 C57.5,80.5 54,84 49,85.5 C43,87.5 39,93 37,108 L0,108 Z" />
 
-    <!-- Seam between the lips -->
+    <!-- Mouth line -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="0.9"
-        android:pathData="M58,57.6 L66.3,57.65" />
-
-    <!-- Closed eye with long lashes -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="1.6"
-        android:pathData="M34,33 C37,35.5 42,35.8 46,33.5" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="1.2"
-        android:pathData="M37,34.8 L35.5,38 M40,35.5 L39.5,39 M43,35.3 L43.5,38.8 M45.5,34 L47,37" />
-
-    <!-- Eyebrow -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="1.4"
-        android:pathData="M33,26.5 C37,24 42,23.5 47,25" />
+        android:strokeWidth="1.1"
+        android:pathData="M46,51.6 C50,51.8 53,51.6 55.5,51.3" />
 
     <!-- Lip gloss highlights -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M60,52.3 C62.5,51.9 65.5,52.7 67,54.6 C64.5,54.6 62,53.9 60,52.3 Z" />
+        android:pathData="M56,41.2 C59,41 62.5,42.6 64.5,45.3 C61.5,45 58.5,43.6 56,41.2 Z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M59,60 C61.8,59.5 64.8,60 66.6,61.4 C64,61.8 61.3,61.4 59,60 Z" />
+        android:pathData="M55,55.4 C58.5,55 62,55.6 64,57.2 C61,57.6 58,57.2 55,55.4 Z" />
 
-    <!-- Finger pressed upright against the front of the lips, rising from below -->
+    <!-- Finger pressed upright against the lips, rising from below; white edge keeps it distinct -->
     <path
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#000000"
+        android:fillColor="#000000"
+        android:strokeColor="#FFFFFF"
         android:strokeLineCap="butt"
-        android:strokeWidth="2.5"
-        android:pathData="M67,108 L67,53 C67,48.5 69.3,46.5 72,46.5 C74.7,46.5 77,48.5 77,53 L77,108" />
+        android:strokeWidth="2.2"
+        android:pathData="M65,108 L65,41 C65,36.5 68,34 71.5,34 C75,34 78,36.5 78,41 L78,108" />
 
-    <!-- Fingernail (front edge of the finger) -->
+    <!-- Fingernail -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#000000"
+        android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="1.4"
-        android:pathData="M74,49.3 C75.1,50.3 75.4,52.5 75.3,56" />
+        android:strokeWidth="1.3"
+        android:pathData="M74.5,37.5 C76,38.8 76.4,41.5 76.3,46" />
 
     <!-- Knuckle creases -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#000000"
+        android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
         android:strokeWidth="1.2"
-        android:pathData="M69.5,73 L74.5,73 M70,76 L74,76" />
+        android:pathData="M67.5,72 L75.5,72 M68,76 L75,76" />
 </vector>
