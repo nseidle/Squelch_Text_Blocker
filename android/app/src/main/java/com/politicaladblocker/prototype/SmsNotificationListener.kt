@@ -23,6 +23,8 @@ class SmsNotificationListener : NotificationListenerService() {
         @Volatile
         var instance: SmsNotificationListener? = null
             private set
+
+        private const val SILENCE_WARNING_INTERVAL_MS = 12 * 60 * 60 * 1000L
     }
 
     // Newest message fingerprint per notification key, so updates without a new message are ignored.
@@ -72,6 +74,7 @@ class SmsNotificationListener : NotificationListenerService() {
         val importance = importanceOf(sbn.key)
         if (importance != null) settings.observedSmsImportance = importance
         val alerting = importance != null && importance > NotificationManager.IMPORTANCE_LOW
+        if (alerting) warnNotSilent(settings)
 
         val who = msg.displaySender
         val preview = msg.text.orEmpty().replace('\n', ' ').take(60)
@@ -98,6 +101,29 @@ class SmsNotificationListener : NotificationListenerService() {
         if (selfCancelled.remove(sbn.key)) return
         // The SMS app dismissed its notification (e.g. the conversation was read), so dismiss ours too.
         reposted.remove(sbn.key)?.let { Alerts.cancel(this, it) }
+    }
+
+    // Fires when the user changes notification settings, e.g. silences the SMS app while one of its
+    // notifications is showing, so setup can confirm it without waiting for the next text.
+    override fun onNotificationRankingUpdate(rankingMap: RankingMap) {
+        refreshSmsImportance()
+    }
+
+    /** Records the current importance of an SMS app notification on screen; false if none is showing. */
+    fun refreshSmsImportance(): Boolean {
+        val sbn = activeNotifications?.firstOrNull { isWatched(it) && MessageExtractor.extract(it) != null }
+            ?: return false
+        val importance = importanceOf(sbn.key) ?: return false
+        PrototypeSettings(this).observedSmsImportance = importance
+        return true
+    }
+
+    /** The SMS app made noise: tell the user (at most twice a day) and send them back to setup step 3. */
+    private fun warnNotSilent(settings: PrototypeSettings) {
+        val now = System.currentTimeMillis()
+        if (now - settings.lastSilenceWarningAt < SILENCE_WARNING_INTERVAL_MS) return
+        settings.lastSilenceWarningAt = now
+        Alerts.warnSmsAppNotSilent(this)
     }
 
     /** Cancels the SMS app's notification after the user reported it as spam from our alert. */

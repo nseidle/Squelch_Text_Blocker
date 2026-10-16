@@ -32,6 +32,11 @@ class PrototypeSettings(context: Context) {
         get() = prefs.getInt(KEY_OBSERVED_IMPORTANCE, UNKNOWN_IMPORTANCE)
         set(value) = prefs.edit().putInt(KEY_OBSERVED_IMPORTANCE, value).apply()
 
+    /** When the user was last warned that the SMS app isn't silent. */
+    var lastSilenceWarningAt: Long
+        get() = prefs.getLong(KEY_LAST_SILENCE_WARNING, 0)
+        set(value) = prefs.edit().putLong(KEY_LAST_SILENCE_WARNING, value).apply()
+
     /** The user said they silenced the SMS app; trusted until a message shows otherwise. */
     val smsSilencedConfirmed: Boolean get() = prefs.getBoolean(KEY_SILENCED_CONFIRMED, false)
 
@@ -53,6 +58,7 @@ class PrototypeSettings(context: Context) {
         private const val KEY_ALLOWED = "allowed_senders"
         private const val KEY_OBSERVED_IMPORTANCE = "observed_sms_importance"
         private const val KEY_SILENCED_CONFIRMED = "sms_silenced_confirmed"
+        private const val KEY_LAST_SILENCE_WARNING = "last_silence_warning_at"
 
         // A token that never appears in real texts, so testing can't block anything important.
         private const val DEFAULT_KEYWORDS = "TESTSPAM"

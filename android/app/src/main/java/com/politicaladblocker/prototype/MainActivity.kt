@@ -39,6 +39,8 @@ class MainActivity : Activity() {
     // The step on screen last time we rendered, to detect a step that was just completed.
     private var shownStep: Step? = null
     private var celebrating = false
+    // Set when the user is sent to the SMS app's settings; checked when they come back.
+    private var checkSilenceOnReturn = false
     private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,6 +76,10 @@ class MainActivity : Activity() {
 
     private fun render() {
         if (celebrating) return
+        if (checkSilenceOnReturn) {
+            checkSilenceOnReturn = false
+            verifySmsAppSilenced()
+        }
         val step = currentStep()
         val previous = shownStep
         shownStep = step
@@ -175,13 +181,10 @@ class MainActivity : Activity() {
                     "\"Allow restricted settings\", then try again.",
                 "Open app info",
             )
-            step == Step.SILENCE_SMS_APP -> Pair(
-                if (settings.observedSmsImportance > NotificationManager.IMPORTANCE_LOW) {
-                    "The last message still made a sound, so $smsApp isn't silent yet."
-                } else {
-                    "Once it's set to Silent, come back and tap below."
-                },
-                "Done, it's set to Silent",
+            step == Step.SILENCE_SMS_APP && settings.observedSmsImportance > NotificationManager.IMPORTANCE_LOW -> Pair(
+                "$smsApp is still making sound for incoming messages. In its settings, set incoming messages " +
+                    "to Silent. If a conversation is marked Priority, change it to Default too.",
+                null,
             )
             else -> Pair(null, null)
         }
@@ -208,8 +211,15 @@ class MainActivity : Activity() {
                     openAppNotificationSettings(packageName)
                 }
             Step.NOTIFICATION_ACCESS -> openNotificationAccessSettings()
-            Step.SILENCE_SMS_APP -> SmsApps.defaultPackage(this)?.let(::openAppNotificationSettings)
-                ?: Toast.makeText(this, "No messaging app found", Toast.LENGTH_SHORT).show()
+            Step.SILENCE_SMS_APP -> {
+                val smsPackage = SmsApps.defaultPackage(this)
+                if (smsPackage == null) {
+                    Toast.makeText(this, "No messaging app found", Toast.LENGTH_SHORT).show()
+                } else {
+                    checkSilenceOnReturn = true
+                    openAppNotificationSettings(smsPackage)
+                }
+            }
             Step.DONE -> Unit
         }
     }
@@ -219,12 +229,18 @@ class MainActivity : Activity() {
             Step.NOTIFICATION_ACCESS -> startActivity(
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
             )
-            Step.SILENCE_SMS_APP -> {
-                settings.confirmSmsAppSilenced()
-                render()
-            }
             else -> Unit
         }
+    }
+
+    /**
+     * Back from the SMS app's settings: if one of its notifications is showing, read its current
+     * importance (it reflects the new setting immediately). Otherwise assume the user silenced it;
+     * the next incoming text re-checks, and the listener warns if it still makes sound.
+     */
+    private fun verifySmsAppSilenced() {
+        settings.observedSmsImportance = PrototypeSettings.UNKNOWN_IMPORTANCE
+        if (SmsNotificationListener.instance?.refreshSmsImportance() != true) settings.confirmSmsAppSilenced()
     }
 
     // The system dialog can only be shown until the user denies twice; after that, send them to Settings.
