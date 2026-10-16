@@ -1,0 +1,113 @@
+package com.politicaladblocker.prototype
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.ComponentName
+import android.service.notification.NotificationListenerService
+import android.service.notification.NotificationListenerService.Ranking
+import android.service.notification.NotificationListenerService.RankingMap
+import android.service.notification.StatusBarNotification
+
+/**
+ * Watches the SMS app's notifications. Spam is cancelled; everything else is re-posted on our own
+ * alerting channel, so the SMS app's channel can be muted without missing real texts.
+ */
+class SmsNotificationListener : NotificationListenerService() {
+
+    companion object {
+        @Volatile
+        var isConnected = false
+            private set
+    }
+
+    // Newest message fingerprint per notification key, so updates without a new message are ignored.
+    private val lastSeen = HashMap<String, String>()
+    // Original notification key -> id of the alert we posted for it.
+    private val reposted = HashMap<String, Int>()
+    // Keys we cancelled ourselves; their removal callbacks are ignored.
+    private val selfCancelled = HashSet<String>()
+
+    override fun onListenerConnected() {
+        isConnected = true
+        EventLog.init(this)
+        Alerts.ensureChannel(this)
+        // Notifications already showing aren't new; don't re-alert when they're next updated.
+        activeNotifications?.filter(::isWatched)?.forEach { sbn ->
+            MessageExtractor.extract(sbn)?.let { lastSeen[sbn.key] = it.fingerprint }
+        }
+        EventLog.add("Listener connected, watching: ${watchedPackages().joinToString()}")
+    }
+
+    override fun onListenerDisconnected() {
+        isConnected = false
+        EventLog.add("Listener disconnected, requesting rebind")
+        requestRebind(ComponentName(this, SmsNotificationListener::class.java))
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        val seenAt = System.currentTimeMillis()
+        if (!isWatched(sbn)) return
+        val notification = sbn.notification
+        if ((notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
+
+        val msg = MessageExtractor.extract(sbn) ?: return
+        if (lastSeen[sbn.key] == msg.fingerprint) return
+        lastSeen[sbn.key] = msg.fingerprint
+
+        if (msg.fromSelf) {
+            // The user replied (possibly from our alert); our copy is stale and may show a "sending" spinner.
+            reposted.remove(sbn.key)?.let { Alerts.cancel(this, it) }
+            return
+        }
+
+        val settings = PrototypeSettings(this)
+        // Effective importance, including per-conversation overrides; tells setup whether the SMS app is silent.
+        val importance = importanceOf(sbn.key)
+        if (importance != null) settings.observedSmsImportance = importance
+        val alerting = importance != null && importance > NotificationManager.IMPORTANCE_LOW
+
+        val who = msg.displaySender
+        val preview = msg.text.orEmpty().replace('\n', ' ').take(60)
+        val diag = "channel=${notification.channelId}, importance=$importance, " +
+            "actions=${notification.actions?.size ?: 0}, seen ${seenAt - sbn.postTime}ms after post"
+
+        val reason = SpamRules.match(settings, msg)
+        if (reason != null) {
+            cancelOwn(sbn.key)
+            val cancelledAfter = System.currentTimeMillis() - sbn.postTime
+            val warning = if (alerting) " WARNING: SMS app is not silent, so this spam may have made noise" else ""
+            EventLog.add("BLOCKED [$reason] $who: \"$preview\" ($diag, cancelled ${cancelledAfter}ms after post)$warning")
+            return
+        }
+
+        if (!settings.realertAllowed) {
+            EventLog.add("ALLOWED $who: \"$preview\" ($diag, re-alert off)")
+            return
+        }
+        reposted[sbn.key] = Alerts.repost(this, sbn, msg)
+        if (settings.hideOriginal) cancelOwn(sbn.key)
+        val hidden = if (settings.hideOriginal) ", original hidden" else ""
+        EventLog.add("ALLOWED $who: \"$preview\" ($diag, re-alerted$hidden)")
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int) {
+        if (selfCancelled.remove(sbn.key)) return
+        // The SMS app dismissed its notification (e.g. the conversation was read), so dismiss ours too.
+        reposted.remove(sbn.key)?.let { Alerts.cancel(this, it) }
+    }
+
+    private fun cancelOwn(key: String) {
+        selfCancelled += key
+        cancelNotification(key)
+    }
+
+    private fun importanceOf(key: String): Int? {
+        val ranking = Ranking()
+        return if (currentRanking?.getRanking(key, ranking) == true) ranking.importance else null
+    }
+
+    private fun isWatched(sbn: StatusBarNotification) =
+        sbn.packageName != packageName && sbn.packageName in watchedPackages()
+
+    private fun watchedPackages(): Set<String> = SmsApps.watchedPackages(this)
+}
