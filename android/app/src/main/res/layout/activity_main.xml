@@ -34,6 +34,17 @@
             android:orientation="vertical"
             android:visibility="gone">
 
+            <!-- Welcome text, shown on the first step only. -->
+            <TextView
+                android:id="@+id/step_intro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="32dp"
+                android:lineSpacingMultiplier="1.2"
+                android:text="Squelch runs entirely on your phone and reports nothing. None of your messages are ever transmitted.\n\nSquelch is free and open source: for the people, by the people."
+                android:textSize="17sp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/step_counter"
                 android:layout_width="wrap_content"
@@ -89,18 +100,10 @@
             android:visibility="gone">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="✓ Squelch is on"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
                 android:id="@+id/spam_header"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="24dp"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
