@@ -35,7 +35,9 @@ $tmp = Join-Path $env:TEMP 'spam_box.json'
 
 & $adb shell am force-stop $pkg
 & $adb push $tmp /data/local/tmp/spam_box.json | Out-Null
-& $adb shell "run-as $pkg cp /data/local/tmp/spam_box.json files/spam_box.json"
+# files/ doesn't exist yet on a freshly cleared app.
+& $adb shell "run-as $pkg mkdir -p files && run-as $pkg cp /data/local/tmp/spam_box.json files/spam_box.json"
+if ($LASTEXITCODE -ne 0) { throw "Copy into the app's storage failed" }
 & $adb shell rm /data/local/tmp/spam_box.json
 Remove-Item $tmp
 "Seeded $(@($entries).Count) messages into the spam box from $(Split-Path $Xml -Leaf)"
