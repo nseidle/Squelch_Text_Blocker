@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Bump both on every build handed to a device; shown at the top of the app.
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     compileOptions {
