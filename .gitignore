@@ -1,0 +1,8 @@
+# Build output copied for sideloading
+apk/
+
+# Exported real text messages: contain personal data, never commit
+samples/
+
+# Per-user Claude Code settings
+.claude/settings.local.json
