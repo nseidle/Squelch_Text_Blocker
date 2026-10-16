@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Squelch: a black triangle on white.
+<!-- Squelch: an inverted Wi-Fi symbol (black on white). The bars bow toward the ground, largest at
+     the top and narrowing downward, and the signal ends in a triangle on the ground instead of a dot.
      108dp adaptive-icon canvas; artwork inside the safe circle centered at (54,54). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -7,7 +8,28 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
+    <!-- Bars, largest first -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round"
+        android:strokeWidth="6"
+        android:pathData="M33,31 Q54,50 75,31" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round"
+        android:strokeWidth="6"
+        android:pathData="M38.5,46 Q54,60.5 69.5,46" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round"
+        android:strokeWidth="6"
+        android:pathData="M44.5,60.5 Q54,69.5 63.5,60.5" />
+
+    <!-- Triangle on the ground -->
     <path
         android:fillColor="#000000"
-        android:pathData="M54,28 L79,71 L29,71 Z" />
+        android:pathData="M54,72.5 L62,85 L46,85 Z" />
 </vector>

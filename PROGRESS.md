@@ -168,7 +168,10 @@ Everything runs locally. The **only** network use is the optional download of th
 - [x] Re-posted alert carries the original Reply action and opens the right conversation
 - [x] Measured latency: ~220 ms to callback, ~250 ms to cancel. Google Messages posts on `bugle_default_channel` with 2 actions.
 - [x] App name: **Squelch**
-- [x] Icon: a black triangle on white (v0.8.3). It replaced the side-view "shhh" lips with fingertip (v0.8.2), which is kept in git history.
+- [x] Icon: an **inverted Wi-Fi symbol**, black on white (v0.8.4):
+  - **Bars:** they bow toward the ground, largest at the top, narrowing downward.
+  - **Base:** a triangle sits on the ground where the Wi-Fi dot would be.
+  - **Earlier versions:** the noir lips designs are in git history.
 - [x] Version shown at the top of the app. Bump `versionCode`/`versionName` in `android/app/build.gradle.kts` for every build.
 - [x] **Report spam** on every allowed message: blocks the sender, saves the message locally, dismisses both notifications (v0.3.0)
 - [x] Detects when the SMS app isn't actually silent (warning in the log) (v0.3.0)
@@ -331,9 +334,5 @@ App review:
 * Once we grant access to notifications, make the button go away. Help the user progress and succeed one step at a time. Don't show any other settings or info until the user has completed all steps → *Phase 1 guided setup*
 * Register for a trademark → *Phase 0, open*
 * When a text message is allowed through, but is suspicious, the android os pops up a window that says 'report this message as spam and block?'. Can we either take over this pop up or piggy back on it so that our app can ingest the data for future blocking if the user presses 'report as spam'? → *answered in §7; Report spam button done (v0.3.0)*
-
-* Change the app icon to be side profile of lips and a finger both in black, with a white background. No eyes, nose, just lips and mouth, chin.
-
-Start from scratch on the app icon. We want a sideview of a set of lips saying 'shhh' with a finger tip in front. Black face and finger on a white background.
 
 Can squelch do anything for inbound spam phone calls?
