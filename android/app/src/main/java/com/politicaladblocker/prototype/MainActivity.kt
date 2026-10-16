@@ -13,7 +13,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.NotificationManagerCompat
@@ -30,8 +29,6 @@ class MainActivity : Activity() {
     private lateinit var settings: PrototypeSettings
     private lateinit var setupView: View
     private lateinit var mainView: View
-    private lateinit var statusView: TextView
-    private lateinit var logView: TextView
 
     // Set once the user has been sent to a step's settings screen; if they come back with the step
     // still incomplete, extra help is shown (e.g. Android's "restricted setting" block).
@@ -46,13 +43,10 @@ class MainActivity : Activity() {
 
         setupView = findViewById(R.id.setup)
         mainView = findViewById(R.id.main)
-        statusView = findViewById(R.id.status)
-        logView = findViewById(R.id.log)
         findViewById<TextView>(R.id.version).text = versionLabel()
 
         findViewById<Button>(R.id.step_action).setOnClickListener { onStepAction() }
         findViewById<Button>(R.id.step_secondary).setOnClickListener { onStepSecondary() }
-        bindMainControls()
     }
 
     override fun onResume() {
@@ -216,35 +210,7 @@ class MainActivity : Activity() {
 
     // ---- Main screen (after setup) ----
 
-    private fun bindMainControls() {
-        findViewById<Switch>(R.id.realert).apply {
-            isChecked = settings.realertAllowed
-            setOnCheckedChangeListener { _, checked -> settings.realertAllowed = checked }
-        }
-        findViewById<Switch>(R.id.hide_original).apply {
-            isChecked = settings.hideOriginal
-            setOnCheckedChangeListener { _, checked -> settings.hideOriginal = checked }
-        }
-        findViewById<Button>(R.id.share_log).setOnClickListener {
-            val send = Intent(Intent.ACTION_SEND)
-                .setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, EventLog.snapshot().joinToString("\n"))
-            startActivity(Intent.createChooser(send, "Share log"))
-        }
-        findViewById<Button>(R.id.clear_log).setOnClickListener { EventLog.clear() }
-    }
-
     private fun renderMain() {
-        renderSpamBox()
-        statusView.text = buildString {
-            appendLine("Listener connected:  ${SmsNotificationListener.isConnected}")
-            appendLine("SMS app:             ${SmsApps.defaultPackage(this@MainActivity) ?: "unknown"}")
-            append("SMS app importance:  ${settings.observedSmsImportance.takeIf { it != PrototypeSettings.UNKNOWN_IMPORTANCE } ?: "not seen yet"}")
-        }
-        logView.text = EventLog.snapshot().joinToString("\n").ifEmpty { "No events yet." }
-    }
-
-    private fun renderSpamBox() {
         val messages = SpamBox.all(this)
         findViewById<TextView>(R.id.spam_header).text = "Spam box (${messages.size})"
         val list = findViewById<LinearLayout>(R.id.spam_list)

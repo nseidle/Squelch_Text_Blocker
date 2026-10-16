@@ -27,14 +27,6 @@ class PrototypeSettings(context: Context) {
     private fun setLines(key: String, values: List<String>) =
         prefs.edit().putString(key, values.joinToString("\n")).apply()
 
-    var realertAllowed: Boolean
-        get() = prefs.getBoolean(KEY_REALERT, true)
-        set(value) = prefs.edit().putBoolean(KEY_REALERT, value).apply()
-
-    var hideOriginal: Boolean
-        get() = prefs.getBoolean(KEY_HIDE_ORIGINAL, false)
-        set(value) = prefs.edit().putBoolean(KEY_HIDE_ORIGINAL, value).apply()
-
     /** Importance of the SMS app's most recent message notification, or [UNKNOWN_IMPORTANCE]. */
     var observedSmsImportance: Int
         get() = prefs.getInt(KEY_OBSERVED_IMPORTANCE, UNKNOWN_IMPORTANCE)
@@ -59,8 +51,6 @@ class PrototypeSettings(context: Context) {
         private const val KEY_KEYWORDS = "keywords"
         private const val KEY_SENDERS = "senders"
         private const val KEY_ALLOWED = "allowed_senders"
-        private const val KEY_REALERT = "realert"
-        private const val KEY_HIDE_ORIGINAL = "hide_original"
         private const val KEY_OBSERVED_IMPORTANCE = "observed_sms_importance"
         private const val KEY_SILENCED_CONFIRMED = "sms_silenced_confirmed"
 

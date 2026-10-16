@@ -88,14 +88,10 @@ class SmsNotificationListener : NotificationListenerService() {
             return
         }
 
-        if (!settings.realertAllowed) {
-            EventLog.add("ALLOWED $who: \"$preview\" ($diag, re-alert off)")
-            return
-        }
+        // Our alert replaces the SMS app's silent one, so each real message shows a single notification.
         reposted[sbn.key] = Alerts.repost(this, sbn, msg)
-        if (settings.hideOriginal) cancelOwn(sbn.key)
-        val hidden = if (settings.hideOriginal) ", original hidden" else ""
-        EventLog.add("ALLOWED $who: \"$preview\" ($diag, re-alerted$hidden)")
+        cancelOwn(sbn.key)
+        EventLog.add("ALLOWED $who: \"$preview\" ($diag, re-alerted)")
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int) {
