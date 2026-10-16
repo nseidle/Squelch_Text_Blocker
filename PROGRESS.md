@@ -168,7 +168,7 @@ Everything runs locally. The **only** network use is the optional download of th
 - [x] Re-posted alert carries the original Reply action and opens the right conversation
 - [x] Measured latency: ~220 ms to callback, ~250 ms to cancel. Google Messages posts on `bugle_default_channel` with 2 actions.
 - [x] App name: **Squelch**
-- [x] Icon: **side view** of lips pursed to say "shhh" with a fingertip pressed to them, black face and finger on a white background (redrawn from scratch, v0.8.2)
+- [x] Icon: a black triangle on white (v0.8.3). It replaced the side-view "shhh" lips with fingertip (v0.8.2), which is kept in git history.
 - [x] Version shown at the top of the app. Bump `versionCode`/`versionName` in `android/app/build.gradle.kts` for every build.
 - [x] **Report spam** on every allowed message: blocks the sender, saves the message locally, dismisses both notifications (v0.3.0)
 - [x] Detects when the SMS app isn't actually silent (warning in the log) (v0.3.0)
