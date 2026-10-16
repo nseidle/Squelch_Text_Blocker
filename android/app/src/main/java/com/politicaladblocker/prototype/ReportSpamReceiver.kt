@@ -4,12 +4,10 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import org.json.JSONObject
-import java.io.File
 
 /**
- * Handles the "Report spam" action on our re-posted alerts: blocks the sender, keeps the message
- * locally as a flagged example (for future learning), and dismisses both notifications.
+ * Handles the "Report spam" action on our re-posted alerts: blocks the sender, moves the message
+ * into the spam box (also the future training data), and dismisses both notifications.
  */
 class ReportSpamReceiver : BroadcastReceiver() {
 
@@ -20,28 +18,17 @@ class ReportSpamReceiver : BroadcastReceiver() {
         val originalKey = intent.getStringExtra(EXTRA_ORIGINAL_KEY)
         EventLog.init(context)
 
-        val blockAs = number ?: sender
-        if (blockAs != null) {
-            val settings = PrototypeSettings(context)
-            if (settings.senders.none { it.equals(blockAs, ignoreCase = true) }) {
-                settings.sendersText = (settings.senders + blockAs).joinToString("\n")
-            }
-        }
-        saveFlagged(context, sender, number, text)
+        (number ?: sender)?.let { PrototypeSettings(context).blockSender(it) }
+        SpamBox.add(
+            context, sender, number, text,
+            receivedAt = intent.getLongExtra(EXTRA_RECEIVED_AT, System.currentTimeMillis()),
+            reason = "You reported it",
+        )
 
         Alerts.cancel(context, intent.getIntExtra(EXTRA_ALERT_ID, 0))
         originalKey?.let { SmsNotificationListener.instance?.cancelOriginal(it) }
         val preview = text.orEmpty().replace('\n', ' ').take(60)
-        EventLog.add("REPORTED ${sender ?: number}: \"$preview\" (sender blocked, saved to flagged.jsonl)")
-    }
-
-    private fun saveFlagged(context: Context, sender: String?, number: String?, text: String?) {
-        val record = JSONObject()
-            .put("reportedAt", System.currentTimeMillis())
-            .put("sender", sender)
-            .put("number", number)
-            .put("text", text)
-        File(context.filesDir, "flagged.jsonl").appendText("$record\n")
+        EventLog.add("REPORTED ${sender ?: number}: \"$preview\" (sender blocked, moved to spam box)")
     }
 
     companion object {
@@ -50,6 +37,7 @@ class ReportSpamReceiver : BroadcastReceiver() {
         private const val EXTRA_TEXT = "text"
         private const val EXTRA_ORIGINAL_KEY = "original_key"
         private const val EXTRA_ALERT_ID = "alert_id"
+        private const val EXTRA_RECEIVED_AT = "received_at"
 
         fun pendingIntent(context: Context, alertId: Int, originalKey: String, msg: IncomingMessage): PendingIntent {
             val intent = Intent(context, ReportSpamReceiver::class.java)
@@ -58,6 +46,7 @@ class ReportSpamReceiver : BroadcastReceiver() {
                 .putExtra(EXTRA_TEXT, msg.text)
                 .putExtra(EXTRA_ORIGINAL_KEY, originalKey)
                 .putExtra(EXTRA_ALERT_ID, alertId)
+                .putExtra(EXTRA_RECEIVED_AT, msg.timestamp)
             return PendingIntent.getBroadcast(
                 context, alertId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )

@@ -5,13 +5,27 @@ import android.content.Context
 class PrototypeSettings(context: Context) {
     private val prefs = context.getSharedPreferences("prototype", Context.MODE_PRIVATE)
 
-    var keywordsText: String
-        get() = prefs.getString(KEY_KEYWORDS, DEFAULT_KEYWORDS)!!
-        set(value) = prefs.edit().putString(KEY_KEYWORDS, value).apply()
+    /** Built-in test keyword(s); real content rules will come from the downloaded rules file. */
+    val keywords: List<String> get() = lines(prefs.getString(KEY_KEYWORDS, DEFAULT_KEYWORDS)!!)
 
-    var sendersText: String
-        get() = prefs.getString(KEY_SENDERS, "")!!
-        set(value) = prefs.edit().putString(KEY_SENDERS, value).apply()
+    /** Senders the user reported as spam. */
+    val blockedSenders: List<String> get() = lines(prefs.getString(KEY_SENDERS, "")!!)
+
+    /** Senders the user marked "Not spam"; always allowed. */
+    val allowedSenders: List<String> get() = lines(prefs.getString(KEY_ALLOWED, "")!!)
+
+    fun blockSender(sender: String) {
+        setLines(KEY_ALLOWED, allowedSenders.filterNot { SpamRules.sameSender(it, sender) })
+        if (blockedSenders.none { SpamRules.sameSender(it, sender) }) setLines(KEY_SENDERS, blockedSenders + sender)
+    }
+
+    fun allowSender(sender: String) {
+        setLines(KEY_SENDERS, blockedSenders.filterNot { SpamRules.sameSender(it, sender) })
+        if (allowedSenders.none { SpamRules.sameSender(it, sender) }) setLines(KEY_ALLOWED, allowedSenders + sender)
+    }
+
+    private fun setLines(key: String, values: List<String>) =
+        prefs.edit().putString(key, values.joinToString("\n")).apply()
 
     var realertAllowed: Boolean
         get() = prefs.getBoolean(KEY_REALERT, true)
@@ -37,9 +51,6 @@ class PrototypeSettings(context: Context) {
             .apply()
     }
 
-    val keywords: List<String> get() = lines(keywordsText)
-    val senders: List<String> get() = lines(sendersText)
-
     private fun lines(text: String) = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
 
     companion object {
@@ -47,6 +58,7 @@ class PrototypeSettings(context: Context) {
 
         private const val KEY_KEYWORDS = "keywords"
         private const val KEY_SENDERS = "senders"
+        private const val KEY_ALLOWED = "allowed_senders"
         private const val KEY_REALERT = "realert"
         private const val KEY_HIDE_ORIGINAL = "hide_original"
         private const val KEY_OBSERVED_IMPORTANCE = "observed_sms_importance"

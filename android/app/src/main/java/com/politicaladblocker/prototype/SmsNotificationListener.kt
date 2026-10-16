@@ -81,6 +81,7 @@ class SmsNotificationListener : NotificationListenerService() {
         val reason = SpamRules.match(settings, msg)
         if (reason != null) {
             cancelOwn(sbn.key)
+            SpamBox.add(this, msg.sender, msg.senderNumber, msg.text, msg.timestamp, reason)
             val cancelledAfter = System.currentTimeMillis() - sbn.postTime
             val warning = if (alerting) " WARNING: SMS app is not silent, so this spam may have made noise" else ""
             EventLog.add("BLOCKED [$reason] $who: \"$preview\" ($diag, cancelled ${cancelledAfter}ms after post)$warning")
