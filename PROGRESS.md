@@ -168,7 +168,7 @@ Everything runs locally. The **only** network use is the optional download of th
 - [x] Re-posted alert carries the original Reply action and opens the right conversation
 - [x] Measured latency: ~220 ms to callback, ~250 ms to cancel. Google Messages posts on `bugle_default_channel` with 2 actions.
 - [x] App name: **Squelch**
-- [x] Icon: 1950s-noir **side profile** of full lips, mouth, and chin with a "shh" finger, both black on a white background, no eyes or nose (v0.6.1)
+- [x] Icon: **side view** of lips pursed to say "shhh" with a fingertip pressed to them, black face and finger on a white background (redrawn from scratch, v0.8.2)
 - [x] Version shown at the top of the app. Bump `versionCode`/`versionName` in `android/app/build.gradle.kts` for every build.
 - [x] **Report spam** on every allowed message: blocks the sender, saves the message locally, dismisses both notifications (v0.3.0)
 - [x] Detects when the SMS app isn't actually silent (warning in the log) (v0.3.0)
@@ -178,14 +178,6 @@ Everything runs locally. The **only** network use is the optional download of th
   - **Shortcut:** step 2 opens Squelch's own notification-access toggle directly.
   - **Extra help:** the "restricted settings" hint appears only if the user comes back without access.
   - **Re-check:** step 3 re-opens if a later message shows the SMS app still makes sound.
-  - **No confirm button on step 3 (v0.8.1):**
-    - **On return:** Squelch reads the live importance of any SMS app notification on screen. Otherwise it assumes the user silenced the app and advances.
-    - **Safety net:** if a later text still makes sound, a "Spam may be making noise" notification (at most every 12 h) opens step 3 with fix-it help, including the Priority-conversation case.
-  - **Feedback:** each completed step shows "✓ Done!" for 1.5 s; finishing shows "✓ You're all set!" (v0.8.0).
-- [x] Testing controls removed (v0.7.0):
-  - **Fixed behaviors:** real messages always re-alert, and the SMS app's duplicate is always hidden.
-  - **Gone from the UI:** the Diagnostics section (status, log, share/clear). The event log still goes to logcat (`adb logcat -s SpamProto`).
-  - **Seeding:** `android/tools/seed-spam-box.ps1` fills the spam box from `samples/` over USB for demos.
 - [x] **Spam box** (v0.6.0):
   - **What's in it:** every blocked or reported message, with sender, time, text, and the reason ("Sender you reported", "Contains …").
   - **Not spam:** removes the message, unblocks the sender, and adds them to an allowlist that overrides all rules.
@@ -342,4 +334,6 @@ App review:
 
 * Change the app icon to be side profile of lips and a finger both in black, with a white background. No eyes, nose, just lips and mouth, chin.
 
-Add onboarding text to the first step. Squelch runs locally and reports nothing. Squelch is free, open source, for the people and by the people. Nothing of 
+Start from scratch on the app icon. We want a sideview of a set of lips saying 'shhh' with a finger tip in front. Black face and finger on a white background.
+
+Can squelch do anything for inbound spam phone calls?
