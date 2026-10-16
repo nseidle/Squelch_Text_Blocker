@@ -9,9 +9,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
-import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -216,8 +217,6 @@ class MainActivity : Activity() {
     // ---- Main screen (after setup) ----
 
     private fun bindMainControls() {
-        val keywords = findViewById<EditText>(R.id.keywords).apply { setText(settings.keywordsText) }
-        val senders = findViewById<EditText>(R.id.senders)
         findViewById<Switch>(R.id.realert).apply {
             isChecked = settings.realertAllowed
             setOnCheckedChangeListener { _, checked -> settings.realertAllowed = checked }
@@ -225,11 +224,6 @@ class MainActivity : Activity() {
         findViewById<Switch>(R.id.hide_original).apply {
             isChecked = settings.hideOriginal
             setOnCheckedChangeListener { _, checked -> settings.hideOriginal = checked }
-        }
-        findViewById<Button>(R.id.save).setOnClickListener {
-            settings.keywordsText = keywords.text.toString()
-            settings.sendersText = senders.text.toString()
-            Toast.makeText(this, "Rules saved", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.share_log).setOnClickListener {
             val send = Intent(Intent.ACTION_SEND)
@@ -241,15 +235,47 @@ class MainActivity : Activity() {
     }
 
     private fun renderMain() {
-        // "Report spam" may have added senders while we were in the background.
-        val senders = findViewById<EditText>(R.id.senders)
-        if (!senders.hasFocus()) senders.setText(settings.sendersText)
+        renderSpamBox()
         statusView.text = buildString {
             appendLine("Listener connected:  ${SmsNotificationListener.isConnected}")
             appendLine("SMS app:             ${SmsApps.defaultPackage(this@MainActivity) ?: "unknown"}")
             append("SMS app importance:  ${settings.observedSmsImportance.takeIf { it != PrototypeSettings.UNKNOWN_IMPORTANCE } ?: "not seen yet"}")
         }
         logView.text = EventLog.snapshot().joinToString("\n").ifEmpty { "No events yet." }
+    }
+
+    private fun renderSpamBox() {
+        val messages = SpamBox.all(this)
+        findViewById<TextView>(R.id.spam_header).text = "Spam box (${messages.size})"
+        val list = findViewById<LinearLayout>(R.id.spam_list)
+        list.removeAllViews()
+        if (messages.isEmpty()) {
+            list.addView(TextView(this).apply {
+                text = "Nothing here yet. Spam Squelch blocks or you report will show up here."
+                textSize = 15f
+                setPadding(0, 24, 0, 0)
+            })
+            return
+        }
+        val inflater = LayoutInflater.from(this)
+        val timeFormat = SimpleDateFormat("MMM d, h:mm a", Locale.US)
+        for (m in messages) {
+            val item = inflater.inflate(R.layout.item_spam, list, false)
+            item.findViewById<TextView>(R.id.spam_sender).text = m.displaySender
+            item.findViewById<TextView>(R.id.spam_time).text = timeFormat.format(Date(m.receivedAt))
+            item.findViewById<TextView>(R.id.spam_text).text = m.text.orEmpty()
+            item.findViewById<TextView>(R.id.spam_reason).text = m.reason
+            item.findViewById<Button>(R.id.spam_not_spam).setOnClickListener { markNotSpam(m) }
+            list.addView(item)
+        }
+    }
+
+    private fun markNotSpam(m: SpamMessage) {
+        SpamBox.remove(this, m.id)
+        m.senderKey?.let(settings::allowSender)
+        EventLog.add("NOT SPAM ${m.displaySender}: sender allowed from now on")
+        Toast.makeText(this, "${m.displaySender} will get through from now on", Toast.LENGTH_SHORT).show()
+        render()
     }
 
     /** e.g. "v0.5.0 (build 5) · installed Oct 15 20:41", so each sideloaded build is identifiable. */

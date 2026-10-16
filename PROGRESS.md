@@ -178,6 +178,10 @@ Everything runs locally. The **only** network use is the optional download of th
   - **Shortcut:** step 2 opens Squelch's own notification-access toggle directly.
   - **Extra help:** the "restricted settings" hint appears only if the user comes back without access.
   - **Re-check:** step 3 re-opens if a later message shows the SMS app still makes sound.
+- [x] **Spam box** (v0.6.0):
+  - **What's in it:** every blocked or reported message, with sender, time, text, and the reason ("Sender you reported", "Contains …").
+  - **Not spam:** removes the message, unblocks the sender, and adds them to an allowlist that overrides all rules.
+  - **Hand-editing removed:** the keyword and sender editors are gone. Blocks now come only from reports, plus (later) the learned model and the downloaded rules file. `TESTSPAM` remains as a built-in test rule.
 - [x] Local git repo; `samples/` and `apk/` are ignored
 - [x] Spam samples exported to `samples/` (findings in §3)
 - [x] License decided: public domain (The Unlicense)
@@ -327,4 +331,5 @@ App review:
 * Once we grant access to notifications, make the button go away. Help the user progress and succeed one step at a time. Don't show any other settings or info until the user has completed all steps → *Phase 1 guided setup*
 * Register for a trademark → *Phase 0, open*
 * When a text message is allowed through, but is suspicious, the android os pops up a window that says 'report this message as spam and block?'. Can we either take over this pop up or piggy back on it so that our app can ingest the data for future blocking if the user presses 'report as spam'? → *answered in §7; Report spam button done (v0.3.0)*
-* Change the → *unfinished*
+
+* Change the app icon to be side profile of lips and a finger both in black, with a white background. No eyes, nose, just lips and mouth, chin.
