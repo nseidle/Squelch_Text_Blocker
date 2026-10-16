@@ -104,6 +104,8 @@ class MainActivity : Activity() {
             )
             Step.DONE -> return
         }
+        findViewById<TextView>(R.id.step_intro).visibility =
+            if (step == Step.ALLOW_ALERTS) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.step_counter).text = "Step ${step.ordinal + 1} of ${Step.DONE.ordinal}"
         findViewById<TextView>(R.id.step_title).text = title
         findViewById<TextView>(R.id.step_text).text = text
@@ -212,7 +214,7 @@ class MainActivity : Activity() {
 
     private fun renderMain() {
         val messages = SpamBox.all(this)
-        findViewById<TextView>(R.id.spam_header).text = "Spam box (${messages.size})"
+        findViewById<TextView>(R.id.spam_header).text = "Messages Squelched (${messages.size})"
         val list = findViewById<LinearLayout>(R.id.spam_list)
         list.removeAllViews()
         if (messages.isEmpty()) {
