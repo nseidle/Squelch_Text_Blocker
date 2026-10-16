@@ -41,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="32dp"
                 android:lineSpacingMultiplier="1.2"
-                android:text="Squelch runs entirely on your phone and reports nothing. None of your messages are ever transmitted.\n\nSquelch is free and open source: for the people, by the people."
+                android:text="Welcome! Squelch runs entirely on your phone and reports nothing. None of your messages are ever transmitted.\n\nSquelch is free and open source: for the people, by the people."
                 android:textSize="17sp"
                 android:visibility="gone" />
 
