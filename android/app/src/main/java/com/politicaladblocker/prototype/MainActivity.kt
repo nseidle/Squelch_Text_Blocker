@@ -56,6 +56,10 @@ class MainActivity : Activity() {
 
         findViewById<Button>(R.id.step_action).setOnClickListener { onStepAction() }
         findViewById<Button>(R.id.step_secondary).setOnClickListener { onStepSecondary() }
+        findViewById<Button>(R.id.status_action).setOnClickListener {
+            SmsApps.defaultPackage(this)?.let(::openAppNotificationSettings)
+        }
+        Watchdog.schedule(this)
     }
 
     override fun onResume() {
@@ -88,6 +92,7 @@ class MainActivity : Activity() {
     }
 
     private fun show(step: Step) {
+        if (step == Step.DONE && settings.watchStartedAt == 0L) settings.watchStartedAt = System.currentTimeMillis()
         setupView.visibility = if (step == Step.DONE) View.GONE else View.VISIBLE
         mainView.visibility = if (step == Step.DONE) View.VISIBLE else View.GONE
         if (step == Step.DONE) renderMain() else renderStep(step)
@@ -158,8 +163,8 @@ class MainActivity : Activity() {
             )
             Step.SILENCE_SMS_APP -> Triple(
                 "Silence $smsApp",
-                "Squelch now alerts you to real messages itself. Set $smsApp's incoming-message " +
-                    "notifications to Silent (not Off) so spam never makes a sound.",
+                "Squelch now alerts you to real messages itself. In the next screen, keep $smsApp's " +
+                    "notifications turned on, tap \"Incoming messages\" and choose Silent.",
                 "Open $smsApp settings",
             )
             Step.DONE -> return
@@ -184,6 +189,10 @@ class MainActivity : Activity() {
             step == Step.SILENCE_SMS_APP && settings.observedSmsImportance > NotificationManager.IMPORTANCE_LOW -> Pair(
                 "$smsApp is still making sound for incoming messages. In its settings, set incoming messages " +
                     "to Silent. If a conversation is marked Priority, change it to Default too.",
+                null,
+            )
+            step == Step.SILENCE_SMS_APP -> Pair(
+                "Don't turn off all $smsApp notifications. Squelch needs to see them to work.",
                 null,
             )
             else -> Pair(null, null)
@@ -287,6 +296,7 @@ class MainActivity : Activity() {
     // ---- Main screen (after setup) ----
 
     private fun renderMain() {
+        renderStatusBanner()
         val messages = SpamBox.all(this)
         findViewById<TextView>(R.id.spam_header).text = "Messages Squelched (${messages.size})"
         val list = findViewById<LinearLayout>(R.id.spam_list)
@@ -310,6 +320,41 @@ class MainActivity : Activity() {
             item.findViewById<Button>(R.id.spam_not_spam).setOnClickListener { markNotSpam(m) }
             list.addView(item)
         }
+    }
+
+    /**
+     * Setup only proves itself when a real text arrives silently. Until then say we're waiting; if
+     * nothing arrives for a day, the SMS app's notifications are probably off.
+     */
+    private fun renderStatusBanner() {
+        val banner = findViewById<TextView>(R.id.status_banner)
+        val action = findViewById<Button>(R.id.status_action)
+        val smsApp = smsAppLabel()
+        val verified = settings.observedSmsImportance != PrototypeSettings.UNKNOWN_IMPORTANCE &&
+            settings.observedSmsImportance <= NotificationManager.IMPORTANCE_LOW
+        val (text, fixButton) = when {
+            Watchdog.isQuiet(settings) -> {
+                val since = if (settings.lastSmsSeenAt > 0) {
+                    SimpleDateFormat("MMM d, h:mm a", Locale.US).format(Date(settings.lastSmsSeenAt))
+                } else {
+                    "setup"
+                }
+                Pair(
+                    "Squelch hasn't seen a text since $since. If you've received texts since then, $smsApp's " +
+                        "notifications may be turned off. Keep them on and set only \"Incoming messages\" to Silent.",
+                    "Open $smsApp settings",
+                )
+            }
+            !verified -> Pair(
+                "Waiting for your next text to confirm everything works. You don't need to do anything.",
+                null,
+            )
+            else -> Pair(null, null)
+        }
+        banner.text = text
+        banner.visibility = if (text == null) View.GONE else View.VISIBLE
+        action.text = fixButton
+        action.visibility = if (fixButton == null) View.GONE else View.VISIBLE
     }
 
     private fun markNotSpam(m: SpamMessage) {

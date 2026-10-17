@@ -60,6 +60,8 @@ class SmsNotificationListener : NotificationListenerService() {
         if ((notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
 
         val msg = MessageExtractor.extract(sbn) ?: return
+        // Proof of life for the watchdog: the SMS app is posting and Squelch is receiving.
+        PrototypeSettings(this).lastSmsSeenAt = System.currentTimeMillis()
         if (lastSeen[sbn.key] == msg.fingerprint) return
         lastSeen[sbn.key] = msg.fingerprint
 

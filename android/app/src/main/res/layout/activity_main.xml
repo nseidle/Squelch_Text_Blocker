@@ -99,6 +99,24 @@
             android:orientation="vertical"
             android:visibility="gone">
 
+            <!-- Health status: waiting to confirm, or a problem with a fix button. Hidden when all is well. -->
+            <TextView
+                android:id="@+id/status_banner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:background="#14000000"
+                android:lineSpacingMultiplier="1.2"
+                android:padding="16dp"
+                android:textSize="15sp"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/status_action"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/spam_header"
                 android:layout_width="wrap_content"

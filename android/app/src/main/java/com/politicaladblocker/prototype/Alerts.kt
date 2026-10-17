@@ -12,7 +12,8 @@ import android.service.notification.StatusBarNotification
 object Alerts {
     private const val CHANNEL_ID = "message_alerts"
     private const val SETUP_CHANNEL_ID = "setup_problems"
-    private const val SETUP_WARNING_ID = 1
+    private const val SILENCE_WARNING_ID = 1
+    const val WATCHDOG_WARNING_ID = 2
 
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -52,7 +53,14 @@ object Alerts {
     }
 
     /** "Spam may be making noise": the SMS app isn't silent. Tapping opens Squelch at the fix-it step. */
-    fun warnSmsAppNotSilent(context: Context) {
+    fun warnSmsAppNotSilent(context: Context) = warnSetupProblem(
+        context, SILENCE_WARNING_ID,
+        "Spam may be making noise",
+        "Your messaging app isn't silenced. Tap to fix it.",
+    )
+
+    /** A problem that stops Squelch from working. Tapping opens Squelch, which shows how to fix it. */
+    fun warnSetupProblem(context: Context, id: Int, title: String, text: String) {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(SETUP_CHANNEL_ID) == null) {
             manager.createNotificationChannel(
@@ -66,12 +74,13 @@ object Alerts {
         )
         val notification = Notification.Builder(context, SETUP_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
-            .setContentTitle("Spam may be making noise")
-            .setContentText("Your messaging app isn't silenced. Tap to fix it.")
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
-        manager.notify(SETUP_WARNING_ID, notification)
+        manager.notify(id, notification)
     }
 
     fun cancel(context: Context, id: Int) {
