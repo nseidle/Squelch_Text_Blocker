@@ -19,10 +19,12 @@ class ReportSpamReceiver : BroadcastReceiver() {
         EventLog.init(context)
 
         (number ?: sender)?.let { PrototypeSettings(context).blockSender(it) }
+        SpamClassifier.learn(context, text, number ?: sender, spam = true)
         SpamBox.add(
             context, sender, number, text,
             receivedAt = intent.getLongExtra(EXTRA_RECEIVED_AT, System.currentTimeMillis()),
             reason = "You reported it",
+            trainedAsSpam = true,
         )
 
         Alerts.cancel(context, intent.getIntExtra(EXTRA_ALERT_ID, 0))

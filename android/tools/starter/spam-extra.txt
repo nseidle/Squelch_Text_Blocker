@@ -1,0 +1,65 @@
+# Unwanted texts for the starter model, written for Squelch (public domain), to complement the
+# maintainer's real samples: fundraising from across the political spectrum (Squelch is
+# nonpartisan), common scams, and cold sales pitches. One message per line; # lines are ignored.
+PATRIOT ALERT: President Trump needs you NOW! Chip in $10 before midnight to defend America: trump-action.com/l/x8Kd2 Reply STOP to quit
+Your 2026 RNC membership has EXPIRED. Renew now with a 500% MATCH before the deadline: rnc-gop.org/renew Text STOP to end
+OFFICIAL TRUMP POLL: Do you stand with President Trump? Answer now and chip in to fight back: maga-poll.com/v2 Stop2End
+Friend, the radical Left is spending millions to steal the Senate. Rush $5 to the NRSC now and your gift is TRIPLE MATCHED: nrsc-action.com/l/Qa9 Reply STOP to quit
+LAST CHANCE: Your name is missing from the list of Trump supporters. Add it and chip in $20 before midnight: gop-list.com/add End2End
+This is Ted Cruz. The Democrats want to flip Texas and I need your help before our FEC deadline tonight. Chip in $3: cruz-tx.com/l/k3Lm StopToEnd
+Conservative patriot, we're 1,200 donations short of our end of quarter goal. Can you rush $15 right now? winred.com/gop-house/donate Text STOP to opt out
+URGENT: The fake news media is attacking our movement again. Stand with us and donate any amount: savemaga.org/l/22aX Stop2End
+Kari here. Arizona is tied and the Left is pouring in money. Please chip in $7 before midnight to keep Arizona red: kari-az.com/l/pP4 End2End
+Hey, it's Senator Scott. I hate to ask, but can you spare even $1 to help us hold the Senate? gop-senate.org/l/7Hh Reply STOP to unsubscribe
+BREAKING: Our 1000% MATCH is live for the next 3 hours ONLY. Rush a gift to defend freedom: patriots-unite.org/match Text STOP to quit
+Your conservative voter scorecard is incomplete. Take the official survey and support the cause: gop-survey.com/s/91 Stop2End
+I'm running for Congress to stop the Washington swamp. Will you be one of 500 patriots to chip in $25 today? votemiller2026.com/l/q End2End
+Help us flip the House back! Every $10 gift will be QUADRUPLE matched until midnight: housemajority.win/l/g7 Text STOP to quit
+Independent voters like you decide elections. Chip in $5 to the Unity campaign before the deadline: unity-now.org/give Reply STOP to end
+USPS: Your package is on hold due to an incomplete address. Update your details within 24 hours: usps-redelivery-help.com
+EZDriveMA: You have an unpaid toll balance of $4.35. Pay now to avoid a $50 late fee: ezdrive-payment-center.com
+Unpaid toll notice: Your vehicle has an outstanding balance of $6.99. Settle today to avoid penalties: tollservices-pay.info
+Amazon Security: Your account has been locked due to unusual activity. Verify your identity here: amazon-account-verify.net
+Your Netflix payment was declined. Update your billing information to avoid suspension: netflix-billing-update.co
+IRS NOTICE: You are eligible for a tax refund of $842.15. Claim it here: irs-refund-portal.info
+Wells Fargo: Your account has been suspended. Click to restore access immediately: wellsfargo-secure-login.com
+Congratulations! You've been selected to receive a $1000 Walmart gift card. Claim your reward now: walmart-rewards-winner.com
+Hi, is this Linda? It's been a while since we talked at the conference
+Sorry, wrong number. But you seem nice, would you like to be friends? I'm Anna from Seattle
+Remote job opportunity: earn $500 to $800 per day working from home. No experience needed. Reply YES for details
+We reviewed your resume and would like to offer you a part-time position paying $45/hr. Add us on WhatsApp to start
+Your crypto wallet has received 0.42 BTC. Confirm the transfer within 2 hours: coinwallet-confirm.com
+Final notice: your car's extended warranty is about to expire. Reply YES to speak with a specialist or STOP to opt out
+You qualify for a free solar installation with $0 down and no utility bills. Reply YES to schedule your free assessment. Reply STOP to opt out
+Get a cash offer for your home in 24 hours. No repairs, no fees, no agents. Reply YES if you're interested in selling
+We buy houses in any condition for cash. Would you consider an offer on your property? Reply STOP to opt out
+Struggling with credit card debt? You may qualify to cut your payments in half. Reply YES to learn more, STOP to unsubscribe
+Your health insurance plan could save you $300 a month. Call now to compare quotes. Reply STOP to opt out
+Pre-approved for a personal loan up to $35,000 with no credit check! Apply in minutes: fastcash-loans.net
+Your business qualifies for up to $250,000 in working capital today. Same day funding. What's the best email to send the terms?
+Hi there, following up on your loan application. Funds can be deposited within 24 hours. How much do you need?
+Medicare beneficiaries: you may be eligible for extra benefits at no cost. Call now 1-800-555-0199. Reply STOP to end
+Your Apple iCloud storage is full and your photos will be deleted. Upgrade now: icloud-storage-alert.com
+Verify your Bank of America account to avoid suspension: boa-alerts-secure.com
+You have a pending delivery from FedEx. Schedule your delivery here: fedex-delivery-reschedule.info
+Dear customer, your electricity will be disconnected today due to an unpaid bill. Call 1-888-555-0123 immediately
+Hey! I saw your profile and thought you looked interesting. Want to chat?
+We're conducting a short survey about your recent experience. Complete it for a chance to win $500: survey-rewards.win
+Exclusive offer: lose 30 pounds in 30 days with our new formula. Reply YES for your free trial
+Our crews are in your neighborhood this week offering free roof inspections. Want to schedule one?
+Hi, we have tree trimming crews in your area this week. Would you like a free estimate? Reply STOP to opt out
+Local painters here, offering 20% off interior and exterior painting this month. Interested in a free quote?
+USPS: We were unable to deliver your parcel. Please confirm your shipping address within 12 hours: usps-postal-care.com
+FedEx: Your shipment is held at our facility. Pay a $1.99 redelivery fee to release it: fedex-parcel-fees.info
+UPS: Your package cannot be delivered due to an unpaid customs fee. Settle here: ups-customs-pay.net
+DMV Notice: Your driver's license will be suspended. Pay outstanding fines today: dmv-penalty-pay.com
+Chase: Unusual sign-in detected. Your account is temporarily locked. Verify now: chase-verify-access.com
+PayPal: Your account has been limited. Confirm your information to restore access: paypal-resolution-center.info
+Apple: Your Apple ID was used to sign in on a new device. If this wasn't you, secure your account: appleid-support-alert.com
+Your Amazon order #112-4471 for an iPhone 15 Pro has been placed. If you did not authorize this, call 1-844-555-0177
+Toll Services: Final notice for your unpaid toll of $12.51. Avoid late fees and license suspension: pay-tollnotice.com
+Your Costco membership rewards of $250 are expiring. Claim them now: costco-member-rewards.win
+Hello, I am a recruiter with Amazon. Earn $300 a day liking products online. Contact me on Telegram for details
+Hi dear, are you available for a quick conversation? I have a business opportunity for you
+Investment opportunity: our members earned 35% returns last month trading crypto. Join our free group: crypto-signals.win
+Your cloud backup failed and your files will be deleted in 24 hours. Restore now: cloudsafe-restore.com

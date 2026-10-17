@@ -1,0 +1,90 @@
+package com.politicaladblocker.prototype
+
+import android.content.Context
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * The on-device spam model: the built-in starter model (trained from assets/starter_corpus.tsv)
+ * plus everything this user taught it with Report spam / Not spam. The user's lessons are kept in
+ * their own file, so app updates can improve the starter model without losing them.
+ */
+object SpamClassifier {
+    /** Block at or above this spam probability. Conservative: a wrongly blocked text costs more than a missed spam. */
+    const val BLOCK_THRESHOLD = 0.95
+
+    /** One report or correction counts as much as this many starter examples. */
+    private const val USER_WEIGHT = 2.0
+
+    private const val CORPUS_ASSET = "starter_corpus.tsv"
+    private const val USER_MODEL_FILE = "user_model.json"
+
+    private var starter: NaiveBayes? = null
+    private var user: NaiveBayes? = null
+    private var combined: NaiveBayes? = null
+
+    data class Verdict(val spamProbability: Double, val reasons: List<String>) {
+        val isSpam: Boolean get() = spamProbability >= BLOCK_THRESHOLD
+
+        /** e.g. Looks like spam (98%): "chip in", link to an4fl.com */
+        val summary: String
+            get() = "Looks like spam (${(spamProbability * 100).toInt()}%)" +
+                if (reasons.isEmpty()) "" else ": " + reasons.joinToString(", ")
+    }
+
+    @Synchronized
+    fun score(context: Context, text: String?, sender: String?): Verdict {
+        val result = model(context).score(Features.extract(text, sender))
+        val reasons = result.topReasons.mapNotNull(Features::describe).distinct().take(3)
+        return Verdict(result.spamProbability, reasons)
+    }
+
+    /** Teach the model from the user's feedback. [undo] removes an earlier lesson. */
+    @Synchronized
+    fun learn(context: Context, text: String?, sender: String?, spam: Boolean, undo: Boolean = false) {
+        val features = Features.extract(text, sender)
+        val weight = if (undo) -USER_WEIGHT else USER_WEIGHT
+        userModel(context).learn(features, spam, weight)
+        combined?.learn(features, spam, weight)
+        saveUserModel(context)
+    }
+
+    private fun model(context: Context): NaiveBayes = combined ?: NaiveBayes().also {
+        it.addAll(starterModel(context))
+        it.addAll(userModel(context))
+        combined = it
+    }
+
+    private fun starterModel(context: Context): NaiveBayes = starter ?: NaiveBayes().also { model ->
+        context.assets.open(CORPUS_ASSET).bufferedReader().useLines { lines ->
+            lines.filter { it.isNotBlank() && !it.startsWith("#") }.forEach { line ->
+                val (label, sender, text) = line.split('\t', limit = 3)
+                model.learn(Features.extract(text, sender), spam = label == "spam")
+            }
+        }
+        starter = model
+    }
+
+    private fun userModel(context: Context): NaiveBayes = user ?: NaiveBayes().also { model ->
+        val file = File(context.filesDir, USER_MODEL_FILE)
+        if (file.exists()) {
+            val json = JSONObject(file.readText())
+            model.spamDocs = json.optDouble("spamDocs", 0.0)
+            model.hamDocs = json.optDouble("hamDocs", 0.0)
+            json.optJSONObject("spam")?.let { o -> o.keys().forEach { model.spamCounts[it] = o.getDouble(it) } }
+            json.optJSONObject("ham")?.let { o -> o.keys().forEach { model.hamCounts[it] = o.getDouble(it) } }
+            model.recount()
+        }
+        user = model
+    }
+
+    private fun saveUserModel(context: Context) {
+        val model = user ?: return
+        val json = JSONObject()
+            .put("spamDocs", model.spamDocs)
+            .put("hamDocs", model.hamDocs)
+            .put("spam", JSONObject(model.spamCounts as Map<*, *>))
+            .put("ham", JSONObject(model.hamCounts as Map<*, *>))
+        File(context.filesDir, USER_MODEL_FILE).writeText(json.toString())
+    }
+}

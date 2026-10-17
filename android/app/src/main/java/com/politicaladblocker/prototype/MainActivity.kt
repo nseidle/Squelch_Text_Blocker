@@ -360,6 +360,9 @@ class MainActivity : Activity() {
     private fun markNotSpam(m: SpamMessage) {
         SpamBox.remove(this, m.id)
         m.senderKey?.let(settings::allowSender)
+        // Teach the model this kind of text is wanted, and take back any earlier "spam" lesson from it.
+        if (m.trainedAsSpam) SpamClassifier.learn(this, m.text, m.senderKey, spam = true, undo = true)
+        SpamClassifier.learn(this, m.text, m.senderKey, spam = false)
         EventLog.add("NOT SPAM ${m.displaySender}: sender allowed from now on")
         Toast.makeText(this, "${m.displaySender} will get through from now on", Toast.LENGTH_SHORT).show()
         render()

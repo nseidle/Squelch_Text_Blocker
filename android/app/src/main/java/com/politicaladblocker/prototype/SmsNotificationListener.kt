@@ -44,6 +44,8 @@ class SmsNotificationListener : NotificationListenerService() {
             MessageExtractor.extract(sbn)?.let { lastSeen[sbn.key] = it.fingerprint }
         }
         EventLog.add("Listener connected, watching: ${watchedPackages().joinToString()}")
+        // Load the spam model now rather than on the first text.
+        SpamClassifier.score(this, null, null)
     }
 
     override fun onListenerDisconnected() {
@@ -83,7 +85,7 @@ class SmsNotificationListener : NotificationListenerService() {
         val diag = "channel=${notification.channelId}, importance=$importance, " +
             "actions=${notification.actions?.size ?: 0}, seen ${seenAt - sbn.postTime}ms after post"
 
-        val reason = SpamRules.match(settings, msg)
+        val reason = SpamRules.match(this, settings, msg)
         if (reason != null) {
             cancelOwn(sbn.key)
             SpamBox.add(this, msg.sender, msg.senderNumber, msg.text, msg.timestamp, reason)
