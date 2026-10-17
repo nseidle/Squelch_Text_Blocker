@@ -181,6 +181,15 @@ Everything runs locally. The **only** network use is the optional download of th
   - **Shortcut:** step 2 opens Squelch's own notification-access toggle directly.
   - **Extra help:** the "restricted settings" hint appears only if the user comes back without access.
   - **Re-check:** step 3 re-opens if a later message shows the SMS app still makes sound.
+- [x] **Field failure fixed (2026-10-16, v0.9.0):** a full day of texts arrived with no notification from anyone.
+  - **Cause:** Google Messages' notifications had been switched **Off entirely** at the app level, not set to Silent. Android then never posts them, so Squelch saw nothing.
+  - **Why setup missed it:** step 3 assumed success when nothing was showing to check, and Android doesn't let one app see whether another app's notifications are off.
+  - **Step 3 wording:** "keep Messages notifications on, set only Incoming messages to Silent", plus a "don't turn off all notifications" warning.
+  - **Main-screen banner:** shows "Waiting for your next text to confirm…" until a silent Messages notification is actually seen.
+  - **Watchdog job** (every 6 h, persists across reboots):
+    - **Access revoked:** warns "Squelch is off".
+    - **Listener dropped:** asks Android to reconnect the listener.
+    - **Quiet day:** warns "Squelch hasn't seen a text in a day" after 24 h with no texts. The main screen then offers an "Open Messages settings" fix.
 - [x] **Spam box** (v0.6.0):
   - **What's in it:** every blocked or reported message, with sender, time, text, and the reason ("Sender you reported", "Contains …").
   - **Not spam:** removes the message, unblocks the sender, and adds them to an allowlist that overrides all rules.
@@ -204,7 +213,7 @@ Everything runs locally. The **only** network use is the optional download of th
 - [ ] Decision engine: allowlist → personal blocklist → classifier → public rules
 - [ ] Silent cancel for spam; re-alert for good messages, with **Report spam** on every one
 - [ ] Blocked inbox: reasons shown, **Not spam** button (allowlists and retrains)
-- [ ] Health monitor: warn if notification access is revoked or the listener dies
+- [ ] Health monitor: warn if notification access is revoked or the listener dies *(prototype watchdog in v0.9.0; port to the MVP)*
 - [ ] Share-sheet intake (text and images) as a report
 - [ ] Carrier report setting, **on by default**: after a report, open Messages with a pre-filled forward to **7726**
 - [ ] Complaint helper for **commercial** spam: pre-filled FTC/donotcall.gov complaint (see §7)
