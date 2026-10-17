@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Bump both on every build handed to a device; shown at the top of the app.
-        versionCode = 15
-        versionName = "0.9.0"
+        versionCode = 16
+        versionName = "0.10.0"
     }
 
     compileOptions {
@@ -24,6 +24,10 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    testOptions {
+        unitTests.all { it.testLogging { showStandardStreams = true } }
     }
 }
 
@@ -38,4 +42,5 @@ tasks.matching { it.name == "assembleDebug" }.configureEach { finalizedBy(publis
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
+    testImplementation("junit:junit:4.13.2")
 }

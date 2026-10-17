@@ -5,9 +5,6 @@ import android.content.Context
 class PrototypeSettings(context: Context) {
     private val prefs = context.getSharedPreferences("prototype", Context.MODE_PRIVATE)
 
-    /** Built-in test keyword(s); real content rules will come from the downloaded rules file. */
-    val keywords: List<String> get() = lines(prefs.getString(KEY_KEYWORDS, DEFAULT_KEYWORDS)!!)
-
     /** Senders the user reported as spam. */
     val blockedSenders: List<String> get() = lines(prefs.getString(KEY_SENDERS, "")!!)
 
@@ -68,7 +65,6 @@ class PrototypeSettings(context: Context) {
     companion object {
         const val UNKNOWN_IMPORTANCE = Int.MIN_VALUE
 
-        private const val KEY_KEYWORDS = "keywords"
         private const val KEY_SENDERS = "senders"
         private const val KEY_ALLOWED = "allowed_senders"
         private const val KEY_OBSERVED_IMPORTANCE = "observed_sms_importance"
@@ -77,8 +73,5 @@ class PrototypeSettings(context: Context) {
         private const val KEY_LAST_SMS_SEEN = "last_sms_seen_at"
         private const val KEY_WATCH_STARTED = "watch_started_at"
         private const val KEY_LAST_WATCHDOG_WARNING = "last_watchdog_warning_at"
-
-        // A token that never appears in real texts, so testing can't block anything important.
-        private const val DEFAULT_KEYWORDS = "TESTSPAM"
     }
 }

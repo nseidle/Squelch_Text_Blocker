@@ -13,6 +13,8 @@ data class SpamMessage(
     val text: String?,
     /** Why it's here, shown to the user, e.g. "Sender you reported". */
     val reason: String,
+    /** The model was taught this message is spam (the user reported it); "Not spam" must undo that. */
+    val trainedAsSpam: Boolean = false,
 ) {
     val displaySender: String get() = sender ?: number ?: "(unknown)"
     /** What to block or allow: the number when known, else the displayed name. */
@@ -38,13 +40,17 @@ object SpamBox {
                 number = o.optStringOrNull("number"),
                 text = o.optStringOrNull("text"),
                 reason = o.getString("reason"),
+                trainedAsSpam = o.optBoolean("trainedAsSpam", false),
             )
         }
     }
 
     @Synchronized
-    fun add(context: Context, sender: String?, number: String?, text: String?, receivedAt: Long, reason: String) {
-        val message = SpamMessage(System.currentTimeMillis(), receivedAt, sender, number, text, reason)
+    fun add(
+        context: Context, sender: String?, number: String?, text: String?, receivedAt: Long, reason: String,
+        trainedAsSpam: Boolean = false,
+    ) {
+        val message = SpamMessage(System.currentTimeMillis(), receivedAt, sender, number, text, reason, trainedAsSpam)
         save(context, (listOf(message) + all(context)).take(MAX_MESSAGES))
     }
 
@@ -64,6 +70,7 @@ object SpamBox {
                     .put("number", m.number)
                     .put("text", m.text)
                     .put("reason", m.reason)
+                    .put("trainedAsSpam", m.trainedAsSpam)
             )
         }
         file(context).writeText(array.toString())

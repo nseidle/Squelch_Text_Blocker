@@ -220,12 +220,35 @@ Everything runs locally. The **only** network use is the optional download of th
 - [ ] Settings: categories, sensitivity, allowlist, 7726, rules updates on/off, rules source URL
 
 ### Phase 2: On-device learning & starter model
-- [ ] Feature extraction: words, character n-grams, link domains, number ranges
-- [ ] Classifier: train on reports, untrain on "Not spam"; persist on the device
-- [ ] Explanations: top reasons per blocked message
-- [ ] Anonymizer for example data (names, numbers, addresses, tracking paths)
-- [ ] Curate and anonymize the starter dataset from `samples/`; train the starter model; bundle it in the APK
-- [ ] Evaluation: precision/recall on held-out samples plus a set of normal texts. Set the false-positive budget.
+*Built in the prototype (v0.10.0, 2026-10-16). `TESTSPAM` is gone; Squelch now filters on the model.*
+- [x] **Feature extraction** (`SpamModel.kt`):
+  - **Text:** words and two-word phrases, after Unicode normalization, so 𝗯𝗼𝗹𝗱 text reads as plain text.
+  - **Links:** domain, lookalike-hyphen domains, and the domain ending.
+  - **Other:** dollar amounts, and the sender's number range or short code.
+- [x] **Classifier:** naive Bayes over feature presence.
+  - **Bias fixes:** counts are normalized per class, so long spam doesn't make common words look spammy, and the prior leans "wanted" (~10% spam).
+  - **Noise filter:** features seen only once are ignored.
+  - **Threshold:** block at ≥ 95%.
+- [x] **Learning from the user:**
+  - **Report spam:** teaches "spam" and blocks the sender.
+  - **Not spam:** undoes any earlier spam lesson from that message, teaches "wanted", and allowlists the sender.
+  - **Weight:** user lessons count 2× and are stored separately (`user_model.json`), so starter-model updates don't erase them.
+- [x] **Saved contacts are never blocked by the model,** only by an explicit report.
+- [x] **Explanations:** blocked texts show e.g. *Looks like spam (99%): "chip in", link to an4fl.com, lookalike link*.
+- [x] **Anonymizer** (`tools/build-starter-corpus.ps1`):
+  - **What it replaces:** names, street address, town (including inside domains), employer.
+  - **Links:** cut back to the domain.
+  - **Safety check:** the build fails if any redacted term survives.
+- [x] **Starter dataset** (`app/src/main/assets/starter_corpus.tsv`): 346 messages.
+  - **169 spam:** the 107 anonymized samples, plus hand-written fundraising from both parties, scams, and cold sales.
+  - **177 wanted:** hand-written personal texts, codes, alerts, and reminders, including texts that mention money, ballots, and "chip in".
+  - **Sources:** `tools/starter/`.
+- [x] **Evaluation** (`SpamModelTest`, leave-one-out, so every text is scored by a model that never saw it):
+  - **At the 95% threshold:** catches **93% of spam** with **1 of 177 wanted texts wrongly blocked**. That one is "chip in $20 for Mom's gift", which would come from a saved contact.
+  - **Political and financing spam:** caught almost entirely.
+  - **Misses:** mostly one-off scam types (warranty, Medicare, "is this Linda?"). Reports teach these.
+- [ ] Check the model on real incoming texts for a week; tune the threshold.
+- [ ] (Later) OCR for image-only spam
 - [ ] (Later) OCR for image-only spam
 
 ### Phase 3: Public rules file
@@ -345,3 +368,7 @@ App review:
 * When a text message is allowed through, but is suspicious, the android os pops up a window that says 'report this message as spam and block?'. Can we either take over this pop up or piggy back on it so that our app can ingest the data for future blocking if the user presses 'report as spam'? → *answered in §7; Report spam button done (v0.3.0)*
 
 Can squelch do anything for inbound spam phone calls?
+
+Time to forget 'testspam', I want the system to work. Change it so that it is actively filtering incoming messages based on the example data and the user's feedback (marked as spam, etc).
+
+Create a sub menu or view that allows a user to see how the filter works. For example, if I clicked on the button I Would see all the 
