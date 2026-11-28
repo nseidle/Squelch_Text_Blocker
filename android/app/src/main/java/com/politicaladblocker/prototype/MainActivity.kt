@@ -11,10 +11,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.NotificationManagerCompat
@@ -59,8 +57,14 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.step_action).setOnClickListener { onStepAction() }
         findViewById<Button>(R.id.step_secondary).setOnClickListener { onStepSecondary() }
         findViewById<Button>(R.id.status_action).setOnClickListener { statusFix?.invoke() }
-        findViewById<Button>(R.id.show_rules).setOnClickListener {
-            startActivity(Intent(this, RulesActivity::class.java))
+        findViewById<View>(R.id.nav_recent).setOnClickListener {
+            startActivity(MessagesActivity.intent(this, squelched = false))
+        }
+        findViewById<View>(R.id.nav_squelched).setOnClickListener {
+            startActivity(MessagesActivity.intent(this, squelched = true))
+        }
+        findViewById<View>(R.id.nav_filters).setOnClickListener {
+            startActivity(Intent(this, FiltersActivity::class.java))
         }
         Watchdog.schedule(this)
     }
@@ -121,7 +125,7 @@ class MainActivity : Activity() {
         if (next == Step.DONE) {
             title.text = "✓ You're all set!"
             text.text = "Squelch is now quietly working. Spam won't make a sound, and real messages will " +
-                "alert you as usual. Everything Squelch catches shows up under Messages Squelched."
+                "alert you as usual. Everything Squelch catches shows up under Squelched Messages."
             action.text = "Show me"
             action.visibility = View.VISIBLE
         } else {
@@ -300,61 +304,8 @@ class MainActivity : Activity() {
 
     private fun renderMain() {
         renderStatusBanner()
-        renderRecent()
-        val messages = SpamBox.all(this)
-        findViewById<TextView>(R.id.spam_header).text = "Messages Squelched (${messages.size})"
-        val list = findViewById<LinearLayout>(R.id.spam_list)
-        list.removeAllViews()
-        if (messages.isEmpty()) {
-            list.addView(emptyNote("Nothing here yet. Spam Squelch blocks or you report will show up here."))
-            return
-        }
-        for (m in messages) {
-            list.addView(messageItem(list, m.displaySender, m.receivedAt, m.text, m.reason, "Not spam") { markNotSpam(m) })
-        }
-    }
-
-    private fun renderRecent() {
-        val messages = MessageLog.all(this).take(RECENT_SHOWN)
-        val list = findViewById<LinearLayout>(R.id.recent_list)
-        list.removeAllViews()
-        if (messages.isEmpty()) {
-            list.addView(emptyNote("No texts yet. Each text you receive will show up here."))
-            return
-        }
-        for (m in messages) {
-            val (status, button) = when {
-                m.reported -> Pair("You reported it", null)
-                m.blockedReason != null -> Pair("Squelched: ${m.blockedReason}", null)
-                else -> Pair("Let through", "Spam")
-            }
-            list.addView(messageItem(list, m.displaySender, m.receivedAt, m.text, status, button) { reportSpam(m) })
-        }
-    }
-
-    private fun messageItem(
-        list: LinearLayout, sender: String, receivedAt: Long, text: String?, status: String,
-        buttonText: String?, onButton: () -> Unit,
-    ): View {
-        val item = LayoutInflater.from(this).inflate(R.layout.item_spam, list, false)
-        item.findViewById<TextView>(R.id.spam_sender).text = sender
-        item.findViewById<TextView>(R.id.spam_time).text = timeFormat.format(Date(receivedAt))
-        item.findViewById<TextView>(R.id.spam_text).text = text.orEmpty()
-        item.findViewById<TextView>(R.id.spam_reason).text = status
-        val button = item.findViewById<Button>(R.id.spam_not_spam)
-        if (buttonText == null) {
-            button.visibility = View.GONE
-        } else {
-            button.text = buttonText
-            button.setOnClickListener { onButton() }
-        }
-        return item
-    }
-
-    private fun emptyNote(note: String) = TextView(this).apply {
-        text = note
-        textSize = 15f
-        setPadding(0, 24, 0, 0)
+        findViewById<TextView>(R.id.nav_recent).text = "Recent Messages (${MessageLog.all(this).size})"
+        findViewById<TextView>(R.id.nav_squelched).text = "Squelched Messages (${SpamBox.all(this).size})"
     }
 
     /**
@@ -411,19 +362,6 @@ class MainActivity : Activity() {
         action.visibility = if (fixButton == null) View.GONE else View.VISIBLE
     }
 
-    private fun markNotSpam(m: SpamMessage) {
-        Feedback.notSpam(this, m)
-        Toast.makeText(this, "${m.displaySender} will get through from now on", Toast.LENGTH_SHORT).show()
-        render()
-    }
-
-    private fun reportSpam(m: LoggedMessage) {
-        Feedback.reportSpam(this, m.sender, m.number, m.text, m.receivedAt)
-        MessageLog.markReported(this, m.id)
-        Toast.makeText(this, "Reported. Texts like this will be squelched.", Toast.LENGTH_SHORT).show()
-        render()
-    }
-
     /** e.g. "v0.5.0 (build 5) · installed Oct 15 20:41", so each sideloaded build is identifiable. */
     private fun versionLabel(): String {
         val info = packageManager.getPackageInfo(packageName, 0)
@@ -434,9 +372,5 @@ class MainActivity : Activity() {
     private companion object {
         /** How long a step's "Done!" stays up before moving on. */
         const val CELEBRATE_MS = 1500L
-        /** How many recent messages the main screen lists. */
-        const val RECENT_SHOWN = 50
-
-        val timeFormat = SimpleDateFormat("MMM d, h:mm a", Locale.US)
     }
 }

@@ -21,14 +21,17 @@ Android doesn't let regular apps filter text messages, so Squelch works through 
 1. During setup, you set your messaging app's **Incoming messages** notifications to **Silent**. Your texts still arrive in your messaging app as normal.
 2. Squelch reads each incoming message notification.
 3. **Real texts:** Squelch alerts you with its own notification, following your ringer and Do Not Disturb settings. Reply and Mark as read still work, and there's a **Report spam** button.
-4. **Spam:** Squelch removes the notification without a sound and lists the text under **Messages Squelched**. Tap **Not spam** if it got one wrong.
+4. **Spam:** Squelch removes the notification without a sound and lists the text under **Squelched Messages**. Tap **Not spam** if it got one wrong.
 
 How Squelch decides what's spam:
 
 - **Senders you mark Not spam** are always let through.
 - **Senders you report** are always squelched.
 - **Saved contacts** are never squelched unless you report them.
-- **Everything else** gets a score from a small spam model that runs on the phone. It started from about 350 anonymized example texts, and it learns from every **Spam** and **Not spam** you tap.
+- **Blocked phrases** like "business loan" or "help your business" are always squelched. Add or remove your own.
+- **Everything else** gets a score from a small spam model that runs on the phone. It starts from about 400 anonymized example texts and learns from every **Spam** and **Not spam** you tap. You can switch the built-in examples off and train your own model from scratch.
+
+The **Message Filters** screen shows all of this: every rule, every phrase, and what the model has learned.
 
 ## Good to know
 

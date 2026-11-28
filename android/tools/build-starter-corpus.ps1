@@ -1,15 +1,15 @@
 # Builds the starter training data bundled in the app (app/src/main/assets/starter_corpus.tsv):
 #   - spam: the maintainer's real samples from samples/*.xml (SMS + MMS text), anonymized
-#   - spam: tools/starter/spam-extra.txt (written for Squelch)
-#   - ham:  tools/starter/ham.txt (written for Squelch)
-# The output is committed and public, so every sample is anonymized: the recipient's name, street
-# address, town, and employer are replaced, and link paths (which can carry per-recipient tracking
-# ids) are cut back to the domain.
+#   - spam: tools/starter/spam-*.txt (written for Squelch, or real texts anonymized by hand)
+#   - ham:  tools/starter/ham*.txt (the same)
+# The output is committed and public, so every sample is anonymized: the recipient's name is
+# removed, their street address, town, and employer are replaced, and link paths (which can carry
+# per-recipient tracking ids) are cut back to the domain.
 #
 #   powershell -File android\tools\build-starter-corpus.ps1 -Redact First,Last -Address "123 Your St" -Places YourTown,NearbyTown -Employer "Your Employer Inc",YourEmployer
 param(
     [string]$Xml = (Get-ChildItem "$PSScriptRoot\..\..\samples\*.xml" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName,
-    [string[]]$Redact = @(),     # recipient's names -> "friend"
+    [string[]]$Redact = @(),     # recipient's names -> removed
     [string[]]$Address = @(),    # street addresses  -> "123 Main St"
     [string[]]$Places = @(),     # home town etc.    -> "Springfield"
     [string[]]$Employer = @()    # employer          -> "Acme Electronics"
@@ -25,8 +25,10 @@ function Clean([string]$text) {
     $t = $text -replace '[\t\r\n]+', ' '
     foreach ($a in $Address) { $t = $t -replace [regex]::Escape($a), '123 Main St' }
     foreach ($e in $Employer) { $t = $t -replace [regex]::Escape($e), 'Acme Electronics' }
-    foreach ($n in $Redact) { $t = $t -replace "(?i)\b$([regex]::Escape($n))\b", 'friend' }
-    $t = $t -replace '(?i)\bfriend friend\b', 'friend'
+    # Removed rather than replaced: a stand-in like "friend" would appear in every greeting and the
+    # model would learn it as a spam word.
+    foreach ($n in $Redact) { $t = $t -replace "(?i)\b$([regex]::Escape($n))\b", '' }
+    $t = $t -replace '\s+([,.!?:])', '$1'
     # Not word-bounded: towns also appear inside campaign domains like "jonesforspringfield.com".
     foreach ($p in $Places) { $t = $t -replace "(?i)$([regex]::Escape($p))", 'Springfield' }
     # Keep only the domain of each link.
@@ -51,18 +53,29 @@ foreach ($m in @($doc.smses.mms)) {
 }
 $fromSamples = $rows.Count
 
-foreach ($line in Get-Content -Encoding UTF8 "$PSScriptRoot\starter\spam-extra.txt") { if ($line -and -not $line.StartsWith('#')) { Add-Row 'spam' '' $line.Trim() } }
-foreach ($line in Get-Content -Encoding UTF8 "$PSScriptRoot\starter\ham.txt") { if ($line -and -not $line.StartsWith('#')) { Add-Row 'ham' '' $line.Trim() } }
+foreach ($label in 'spam', 'ham') {
+    foreach ($file in Get-ChildItem "$PSScriptRoot\starter\$label*.txt" | Sort-Object Name) {
+        foreach ($line in Get-Content -Encoding UTF8 $file.FullName) {
+            if ($line -and -not $line.StartsWith('#')) { Add-Row $label '' $line.Trim() }
+        }
+    }
+}
 
 $out = "$PSScriptRoot\..\app\src\main\assets\starter_corpus.tsv"
 New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
-$header = "# Squelch starter training data (label, sender, text). Public domain. Built by tools/build-starter-corpus.ps1"
+$header = "# Squelch starter training data (label, sender, text). MIT license. Built by tools/build-starter-corpus.ps1"
 [IO.File]::WriteAllLines($out, @($header) + $rows, (New-Object Text.UTF8Encoding($false)))
 
 $spam = @($rows | Where-Object { $_.StartsWith('spam') }).Count
 "Wrote $($rows.Count) messages ($spam spam incl. $fromSamples anonymized samples, $($rows.Count - $spam) ham) to $out"
-# Only rows from the samples carry a sender; the hand-written ones contain no personal details.
+# Rows from the samples carry a sender and are checked anywhere in the text (towns hide inside
+# domains). Hand-anonymized files are checked for whole words, in case a real text slipped in
+# unredacted ("Lima" must not trip on "climate").
 $sampleRows = @($rows | Where-Object { $_.Split("`t")[1] })
+$handRows = @($rows | Where-Object { -not $_.Split("`t")[1] })
 foreach ($n in $Redact + $Address + $Employer + $Places) {
-    if ($sampleRows | Select-String -Pattern ([regex]::Escape($n)) -Quiet) { throw "Anonymization failed: '$n' still present" }
+    $e = [regex]::Escape($n)
+    if (($sampleRows | Select-String -Pattern $e -Quiet) -or ($handRows | Select-String -Pattern "\b$e\b" -Quiet)) {
+        throw "Anonymization failed: '$n' still present"
+    }
 }

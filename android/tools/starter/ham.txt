@@ -1,5 +1,5 @@
 # Ordinary, wanted texts for the starter model (one message per line; # lines are ignored).
-# Written for Squelch; public domain. Includes automated texts people want (codes, alerts,
+# Written for Squelch; MIT license. Includes automated texts people want (codes, alerts,
 # reminders) and personal texts that mention money, politics, or "chip in", so the model learns
 # fundraising patterns rather than topics.
 Hey, are we still on for dinner at 7? I can grab bread on the way.
@@ -179,3 +179,17 @@ We raised $2,000 for the animal shelter at the 5K this morning!
 Thanks for donating to the coat drive, the kids will love them
 The church potluck is Sunday after the service, bring a side dish
 Your tax return was accepted by the IRS. Expect your refund in about 3 weeks.
+Wells Fargo Fraud Alert: Did you attempt a $86.40 purchase at TARGET? Reply YES or NO.
+Chase: Did you use your card ending in 4417 for $35.00 at SHELL? Reply Y if yes, N if no.
+Discover: A charge of $129.99 at AMAZON was declined. Reply 1 if you made this purchase.
+Citi Alert: A $500.00 transaction was made on your account. Reply HELP for help, STOP to cancel.
+Bank of America: Your payment of $1,245.00 to MORTGAGE was received. Thank you.
+Did you mail your ballot yet? Mine went in the drop box this morning
+Polls are open til 7, want to walk over together after lunch?
+Just voted! The line was short, took 10 minutes
+Are you going to the city council meeting tonight about the new park?
+My mom is running for school board, can you put a sign in your yard?
+Can you Venmo me $12 for the pizza last night?
+We're all chipping in for Dave's retirement gift, I put you down for $10, ok?
+Reminder: your car is due for an oil change. Reply YES to book a time at Main Street Auto.
+Your table for 4 at Rosa's is confirmed for Friday at 7:30 PM. Reply C to cancel.

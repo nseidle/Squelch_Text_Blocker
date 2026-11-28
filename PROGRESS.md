@@ -353,6 +353,9 @@ Everything runs locally. The **only** network use is the optional download of th
 | 2026-11-28 | Recent messages list with a Spam button; Filter rules screen | Flag spam after the fact; show users exactly what's being filtered |
 | 2026-11-28 | Icon: "knob bubble" (speech bubble + squelch knob turned all the way down), sources in `art/` | Replaces the inverted Wi-Fi icon |
 | 2026-11-28 | **License changed to MIT** | Owner wants reuse and resale allowed, with attribution required |
+| 2026-11-28 | Starter model v2: filler-word unigrams dropped; anonymizer removes names instead of writing "friend"; +36 real spam and +14 real wanted texts (from the owner's Archived and Spam folders, hand-anonymized) and +14 hand-written wanted texts. Leave-one-out at 95%: 88% of spam caught, 0/205 wanted blocked | "but", "friend", "like" were top spam signals: an anonymizer artifact and text-length bias |
+| 2026-11-28 | Blocked phrases (defaults: business loan, legal fund, free roof checks, help your business), user-editable; switch to train the model without the built-in examples; "Forget what Squelch learned" | Owner wants some phrases blocked from day one, and users free to train their own model |
+| 2026-11-28 | Main screen is three sections: Recent Messages (n), Squelched Messages (n), Message Filters, each its own screen | Simpler main screen |
 
 ---
 
