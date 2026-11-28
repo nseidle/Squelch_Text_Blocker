@@ -4,7 +4,7 @@ _Last updated: 2026-10-15 · Current build: **v0.4.0** (build 4)_
 
 ## 1. Goal
 
-**Squelch** is a free, **public-domain** Android app that **silently blocks** unwanted text messages: political ads and fundraising asks, business-financing spam, scams, and so on.
+**Squelch** is a free, **open-source (MIT)** Android app that **silently blocks** unwanted text messages: political ads and fundraising asks, business-financing spam, scams, and so on.
 
 **It learns entirely on the phone.** Nothing is uploaded. There are no accounts and no server.
 
@@ -119,7 +119,7 @@ Everything runs locally. The **only** network use is the optional download of th
   - **Where:** people submit anonymized examples or proposed rules through GitHub.
   - **Optional helper:** a later "Share example" button could open a pre-filled, redacted GitHub issue that the user reviews before sending.
   - **Review:** the maintainer curates and publishes.
-- **License:** public domain, like the rest of the project (§4).
+- **License:** MIT, like the rest of the project (§4).
 
 ### Latency (measured, Pixel 4a)
 - **Listener speed:** the listener sees a notification **~220 ms** after the SMS app posts it. Spam is cancelled at **~250 ms**.
@@ -140,10 +140,10 @@ Everything runs locally. The **only** network use is the optional download of th
 | Domain (optional) | See below | ~$10–20/yr |
 
 - **Privacy policy:** essentially "Squelch collects nothing." Message processing and learning stay on the device. The only network request downloads the public rules file.
-- **Distribution:** Google Play and **F-Droid**. F-Droid suits a tracker-free, public-domain app. Play Integrity and device registration are no longer needed.
-- **License:** **public domain**, via **The Unlicense** (`LICENSE` at the repo root). It covers the code, the rules files, and the starter-model data.
-  - **CC0 1.0** is the alternative if a data-specific dedication is ever preferred.
-  - **Tradeoff:** anyone may reuse Squelch for any purpose, including closed or commercial forks.
+- **Distribution:** Google Play and **F-Droid**. F-Droid suits a tracker-free, open-source app. Play Integrity and device registration are no longer needed.
+- **License:** **MIT** (`LICENSE` at the repo root). It covers the code, the rules files, and the starter-model data.
+  - **Attribution required:** anyone may reuse Squelch for any purpose, including closed or commercial forks, as long as they keep the copyright and license notice.
+  - **History:** the project was public domain (The Unlicense) until 2026-11-28.
 - **Domain:** availability was checked 2026-10-15 via registry RDAP.
   - **Taken:** `squelch.app`, `getsquelch.app`, `squelch.com`, `squelchapp.com`, `squelch.org`, `squelch.dev`.
   - **Unregistered:** `squelchtexts.com/.org/.app`, `squelchspam.com/.app`, `squelchsms.app`, `getsquelch.com`, `usesquelch.app`, `squelchapp.org`. Some may still be premium-priced.
@@ -168,10 +168,9 @@ Everything runs locally. The **only** network use is the optional download of th
 - [x] Re-posted alert carries the original Reply action and opens the right conversation
 - [x] Measured latency: ~220 ms to callback, ~250 ms to cancel. Google Messages posts on `bugle_default_channel` with 2 actions.
 - [x] App name: **Squelch**
-- [x] Icon: an **inverted Wi-Fi symbol**, black on white (v0.8.4):
-  - **Bars:** they bow toward the ground, largest at the top, narrowing downward.
-  - **Base:** a triangle sits on the ground where the Wi-Fi dot would be.
-  - **Earlier versions:** the noir lips designs are in git history.
+- [x] Icon: the **knob bubble** (v0.12.0): a squash-orange speech bubble that is also a radio squelch knob, pointer turned all the way down.
+  - **Where:** adaptive launcher icon (with a themed monochrome layer), notification icon, and in-app header. Sources in `art/`.
+  - **Earlier versions:** the noir lips and inverted Wi-Fi designs are in git history.
 - [x] Version shown at the top of the app. Bump `versionCode`/`versionName` in `android/app/build.gradle.kts` for every build.
 - [x] **Report spam** on every allowed message: blocks the sender, saves the message locally, dismisses both notifications (v0.3.0)
 - [x] Detects when the SMS app isn't actually silent (warning in the log) (v0.3.0)
@@ -196,7 +195,7 @@ Everything runs locally. The **only** network use is the optional download of th
   - **Hand-editing removed:** the keyword and sender editors are gone. Blocks now come only from reports, plus (later) the learned model and the downloaded rules file. `TESTSPAM` remains as a built-in test rule.
 - [x] Local git repo; `samples/` and `apk/` are ignored
 - [x] Spam samples exported to `samples/` (findings in §3)
-- [x] License decided: public domain (The Unlicense)
+- [x] License decided: MIT (changed from The Unlicense on 2026-11-28 to require attribution)
 - [ ] Test with Samsung Messages
 - [ ] Trademark search for "Squelch": USPTO, Classes 9/42, plus a Google Play name check
 - [ ] Package ID: still `com.politicaladblocker.prototype`. Choose the final one, e.g. based on the domain. Changing it installs as a separate app.
@@ -258,7 +257,7 @@ Everything runs locally. The **only** network use is the optional download of th
 - [ ] (Optional) "Share example" button that opens a pre-filled, redacted GitHub issue
 
 ### Phase 4: Launch
-- [ ] Public GitHub repo with `LICENSE` (Unlicense)
+- [ ] Public GitHub repo with `LICENSE` (MIT)
 - [ ] Privacy policy page (GitHub Pages): "collects nothing"
 - [ ] Closed beta (Play internal testing track)
 - [ ] Play Store listing, data safety form, notification-access disclosure
@@ -275,7 +274,7 @@ Everything runs locally. The **only** network use is the optional download of th
 
 > "It's my phone, and I never gave you permission to contact me."
 
-**Basic, no frills.** Squelch is minimalist, free, public domain, and powered by the public. It blocks unwanted texts (and later calls) **regardless of political affiliation**.
+**Basic, no frills.** Squelch is minimalist, free, open source, and powered by the public. It blocks unwanted texts (and later calls) **regardless of political affiliation**.
 
 **What that means in practice:**
 - **Screens:**
@@ -283,7 +282,7 @@ Everything runs locally. The **only** network use is the optional download of th
   - **Then one main screen:** protection status, blocked count, the blocked inbox, and settings.
 - **Look:**
   - **Components:** stock Material 3, the system font, Material You colors, automatic light/dark.
-  - **Graphics:** the only artwork is the noir icon.
+  - **Graphics:** the only artwork is the knob-bubble icon; its squash orange (`#F28C28`) is the app's accent color.
 - **Private by construction:**
   - **No accounts, ads, analytics, trackers, or in-app purchases.**
   - **Nothing leaves the phone.**
@@ -303,10 +302,10 @@ Everything runs locally. The **only** network use is the optional download of th
 | Question | Answer | What it changes |
 |---|---|---|
 | Server or local? | **Local-first.** No uploads; on-device learning plus a built-in starter model plus an optional download-only public rules file | Server plan dropped; privacy policy is "collects nothing" |
-| License | **Public domain** (The Unlicense) | `LICENSE` at the repo root; rules and data covered too |
+| License | **MIT** (was The Unlicense until 2026-11-28) | `LICENSE` at the repo root; rules and data covered too |
 | App name | **Squelch** | Trademark check and package ID still to do |
 | Roles (blocker/reporter) | Moot: there are no uploads, so there's one mode for everyone | §1 |
-| Make the content rules public? | Yes, the public rules file is public domain | §3 |
+| Make the content rules public? | Yes, the public rules file is open (MIT) | §3 |
 | Hosting | No server. GitHub (repo, releases, rules file, Pages) | §4 |
 | Auto-reply "STOP"? | **No.** Never respond. | §2 |
 | 7726 carrier reporting | A setting, **on by default** | Note below |
@@ -350,6 +349,10 @@ Everything runs locally. The **only** network use is the optional download of th
 | 2026-10-15 | **Local-first pivot:** no server, no uploads; on-device learning plus a built-in starter model plus an optional download-only public rules file | Privacy; $0 to run; the samples show content patterns matter more than shared number lists |
 | 2026-10-15 | **Public domain** (The Unlicense) for code, rules, and data | Owner's choice: "basically public domain" |
 | 2026-10-15 | Report spam button on every allowed message | Google Messages' own spam prompt can't be hooked |
+| 2026-11-28 | Keep "fully silent" (SMS app silenced, Squelch re-alerts); listener fails open on errors | Owner's choice over "leave Messages alerting, just dismiss spam" |
+| 2026-11-28 | Recent messages list with a Spam button; Filter rules screen | Flag spam after the fact; show users exactly what's being filtered |
+| 2026-11-28 | Icon: "knob bubble" (speech bubble + squelch knob turned all the way down), sources in `art/` | Replaces the inverted Wi-Fi icon |
+| 2026-11-28 | **License changed to MIT** | Owner wants reuse and resale allowed, with attribution required |
 
 ---
 
