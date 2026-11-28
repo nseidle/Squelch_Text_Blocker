@@ -48,12 +48,22 @@ There's no Play Store release yet. To build and install:
 2. Plug in your phone with USB debugging on and click **Run**. From the command line, `android/gradlew assembleDebug` builds `apk/Squelch.apk`.
 3. Open Squelch and follow the three setup steps.
 
+## Keeping your details out of the repo
+
+The starter examples come from real spam, so it's easy to commit something personal by accident. A commit check blocks it:
+
+1. Turn it on once per clone: `git config core.hooksPath .githooks`
+2. List your private details (name, address, phone number, employer, town) in `.git/info/private-terms`, one per line. That file stays on your computer and is never committed.
+
+Commits, and commit messages, that contain any of those terms are then refused.
+
 ## What's in here
 
 | Path | What it is |
 |---|---|
 | `android/` | The app (Kotlin) |
 | `android/tools/` | Scripts that build the anonymized starter examples |
+| `.githooks/` | The commit check that keeps private details out |
 | `art/` | App icon sources |
 | `PROGRESS.md` | Design notes, decisions, and the roadmap |
 
