@@ -18,19 +18,12 @@ class ReportSpamReceiver : BroadcastReceiver() {
         val originalKey = intent.getStringExtra(EXTRA_ORIGINAL_KEY)
         EventLog.init(context)
 
-        (number ?: sender)?.let { PrototypeSettings(context).blockSender(it) }
-        SpamClassifier.learn(context, text, number ?: sender, spam = true)
-        SpamBox.add(
+        Feedback.reportSpam(
             context, sender, number, text,
             receivedAt = intent.getLongExtra(EXTRA_RECEIVED_AT, System.currentTimeMillis()),
-            reason = "You reported it",
-            trainedAsSpam = true,
         )
-
         Alerts.cancel(context, intent.getIntExtra(EXTRA_ALERT_ID, 0))
         originalKey?.let { SmsNotificationListener.instance?.cancelOriginal(it) }
-        val preview = text.orEmpty().replace('\n', ' ').take(60)
-        EventLog.add("REPORTED ${sender ?: number}: \"$preview\" (sender blocked, moved to spam box)")
     }
 
     companion object {

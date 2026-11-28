@@ -83,6 +83,21 @@ object Alerts {
         manager.notify(id, notification)
     }
 
+    /** False if the user turned Squelch's message alerts down to Silent (or off), so real texts make no sound. */
+    fun messageAlertsAudible(context: Context): Boolean {
+        val channel = context.getSystemService(NotificationManager::class.java).getNotificationChannel(CHANNEL_ID)
+            ?: return true
+        return channel.importance >= NotificationManager.IMPORTANCE_DEFAULT
+    }
+
+    fun openMessageAlertSettings(context: Context) {
+        context.startActivity(
+            Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, CHANNEL_ID)
+        )
+    }
+
     fun cancel(context: Context, id: Int) {
         context.getSystemService(NotificationManager::class.java).cancel(id)
     }

@@ -45,7 +45,11 @@ class SmsNotificationListener : NotificationListenerService() {
         }
         EventLog.add("Listener connected, watching: ${watchedPackages().joinToString()}")
         // Load the spam model now rather than on the first text.
-        SpamClassifier.score(this, null, null)
+        try {
+            SpamClassifier.score(this, null, null)
+        } catch (e: Exception) {
+            EventLog.add("ERROR loading spam model: $e")
+        }
     }
 
     override fun onListenerDisconnected() {
@@ -85,7 +89,20 @@ class SmsNotificationListener : NotificationListenerService() {
         val diag = "channel=${notification.channelId}, importance=$importance, " +
             "actions=${notification.actions?.size ?: 0}, seen ${seenAt - sbn.postTime}ms after post"
 
-        val reason = SpamRules.match(this, settings, msg)
+        // The SMS app is silenced, so a failure here must never swallow a text: anything that goes
+        // wrong while judging it lets it through.
+        val reason = try {
+            SpamRules.match(this, settings, msg)
+        } catch (e: Exception) {
+            EventLog.add("ERROR judging $who, letting it through: $e")
+            null
+        }
+        try {
+            MessageLog.add(this, msg, reason)
+        } catch (e: Exception) {
+            EventLog.add("ERROR saving $who to recent messages: $e")
+        }
+
         if (reason != null) {
             cancelOwn(sbn.key)
             SpamBox.add(this, msg.sender, msg.senderNumber, msg.text, msg.timestamp, reason)
@@ -96,7 +113,13 @@ class SmsNotificationListener : NotificationListenerService() {
         }
 
         // Our alert replaces the SMS app's silent one, so each real message shows a single notification.
-        reposted[sbn.key] = Alerts.repost(this, sbn, msg)
+        // If posting it fails, the SMS app's own (silent) notification is left in place.
+        try {
+            reposted[sbn.key] = Alerts.repost(this, sbn, msg)
+        } catch (e: Exception) {
+            EventLog.add("ERROR re-alerting $who, left the original in place: $e")
+            return
+        }
         cancelOwn(sbn.key)
         EventLog.add("ALLOWED $who: \"$preview\" ($diag, re-alerted)")
     }

@@ -41,6 +41,8 @@ class MainActivity : Activity() {
     private var celebrating = false
     // Set when the user is sent to the SMS app's settings; checked when they come back.
     private var checkSilenceOnReturn = false
+    // What the status banner's fix button does for the problem currently shown.
+    private var statusFix: (() -> Unit)? = null
     private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,9 +58,7 @@ class MainActivity : Activity() {
 
         findViewById<Button>(R.id.step_action).setOnClickListener { onStepAction() }
         findViewById<Button>(R.id.step_secondary).setOnClickListener { onStepSecondary() }
-        findViewById<Button>(R.id.status_action).setOnClickListener {
-            SmsApps.defaultPackage(this)?.let(::openAppNotificationSettings)
-        }
+        findViewById<Button>(R.id.status_action).setOnClickListener { statusFix?.invoke() }
         Watchdog.schedule(this)
     }
 
@@ -297,34 +297,67 @@ class MainActivity : Activity() {
 
     private fun renderMain() {
         renderStatusBanner()
+        renderRecent()
         val messages = SpamBox.all(this)
         findViewById<TextView>(R.id.spam_header).text = "Messages Squelched (${messages.size})"
         val list = findViewById<LinearLayout>(R.id.spam_list)
         list.removeAllViews()
         if (messages.isEmpty()) {
-            list.addView(TextView(this).apply {
-                text = "Nothing here yet. Spam Squelch blocks or you report will show up here."
-                textSize = 15f
-                setPadding(0, 24, 0, 0)
-            })
+            list.addView(emptyNote("Nothing here yet. Spam Squelch blocks or you report will show up here."))
             return
         }
-        val inflater = LayoutInflater.from(this)
-        val timeFormat = SimpleDateFormat("MMM d, h:mm a", Locale.US)
         for (m in messages) {
-            val item = inflater.inflate(R.layout.item_spam, list, false)
-            item.findViewById<TextView>(R.id.spam_sender).text = m.displaySender
-            item.findViewById<TextView>(R.id.spam_time).text = timeFormat.format(Date(m.receivedAt))
-            item.findViewById<TextView>(R.id.spam_text).text = m.text.orEmpty()
-            item.findViewById<TextView>(R.id.spam_reason).text = m.reason
-            item.findViewById<Button>(R.id.spam_not_spam).setOnClickListener { markNotSpam(m) }
-            list.addView(item)
+            list.addView(messageItem(list, m.displaySender, m.receivedAt, m.text, m.reason, "Not spam") { markNotSpam(m) })
         }
     }
 
+    private fun renderRecent() {
+        val messages = MessageLog.all(this).take(RECENT_SHOWN)
+        val list = findViewById<LinearLayout>(R.id.recent_list)
+        list.removeAllViews()
+        if (messages.isEmpty()) {
+            list.addView(emptyNote("No texts yet. Each text you receive will show up here."))
+            return
+        }
+        for (m in messages) {
+            val (status, button) = when {
+                m.reported -> Pair("You reported it", null)
+                m.blockedReason != null -> Pair("Squelched: ${m.blockedReason}", null)
+                else -> Pair("Let through", "Spam")
+            }
+            list.addView(messageItem(list, m.displaySender, m.receivedAt, m.text, status, button) { reportSpam(m) })
+        }
+    }
+
+    private fun messageItem(
+        list: LinearLayout, sender: String, receivedAt: Long, text: String?, status: String,
+        buttonText: String?, onButton: () -> Unit,
+    ): View {
+        val item = LayoutInflater.from(this).inflate(R.layout.item_spam, list, false)
+        item.findViewById<TextView>(R.id.spam_sender).text = sender
+        item.findViewById<TextView>(R.id.spam_time).text = timeFormat.format(Date(receivedAt))
+        item.findViewById<TextView>(R.id.spam_text).text = text.orEmpty()
+        item.findViewById<TextView>(R.id.spam_reason).text = status
+        val button = item.findViewById<Button>(R.id.spam_not_spam)
+        if (buttonText == null) {
+            button.visibility = View.GONE
+        } else {
+            button.text = buttonText
+            button.setOnClickListener { onButton() }
+        }
+        return item
+    }
+
+    private fun emptyNote(note: String) = TextView(this).apply {
+        text = note
+        textSize = 15f
+        setPadding(0, 24, 0, 0)
+    }
+
     /**
-     * Setup only proves itself when a real text arrives silently. Until then say we're waiting; if
-     * nothing arrives for a day, the SMS app's notifications are probably off.
+     * Problems that silence real texts come first. After that, setup only proves itself when a real
+     * text arrives silently, so until then say we're waiting; if nothing arrives for a day, the SMS
+     * app's notifications are probably off.
      */
     private fun renderStatusBanner() {
         val banner = findViewById<TextView>(R.id.status_banner)
@@ -332,8 +365,26 @@ class MainActivity : Activity() {
         val smsApp = smsAppLabel()
         val verified = settings.observedSmsImportance != PrototypeSettings.UNKNOWN_IMPORTANCE &&
             settings.observedSmsImportance <= NotificationManager.IMPORTANCE_LOW
+        val openSmsSettings = { SmsApps.defaultPackage(this)?.let(::openAppNotificationSettings) ?: Unit }
         val (text, fixButton) = when {
+            !Alerts.messageAlertsAudible(this) -> {
+                statusFix = { Alerts.openMessageAlertSettings(this) }
+                Pair(
+                    "Squelch's Message alerts are set to Silent, so real texts arrive without a sound. " +
+                        "Set them back to Alerting.",
+                    "Open Message alerts settings",
+                )
+            }
+            !SmsNotificationListener.isConnected -> {
+                statusFix = ::openNotificationAccessSettings
+                Pair(
+                    "Squelch isn't connected to your notifications right now, so texts may arrive silently. " +
+                        "Turn Squelch's notification access off and on again.",
+                    "Open notification access",
+                )
+            }
             Watchdog.isQuiet(settings) -> {
+                statusFix = openSmsSettings
                 val since = if (settings.lastSmsSeenAt > 0) {
                     SimpleDateFormat("MMM d, h:mm a", Locale.US).format(Date(settings.lastSmsSeenAt))
                 } else {
@@ -358,13 +409,15 @@ class MainActivity : Activity() {
     }
 
     private fun markNotSpam(m: SpamMessage) {
-        SpamBox.remove(this, m.id)
-        m.senderKey?.let(settings::allowSender)
-        // Teach the model this kind of text is wanted, and take back any earlier "spam" lesson from it.
-        if (m.trainedAsSpam) SpamClassifier.learn(this, m.text, m.senderKey, spam = true, undo = true)
-        SpamClassifier.learn(this, m.text, m.senderKey, spam = false)
-        EventLog.add("NOT SPAM ${m.displaySender}: sender allowed from now on")
+        Feedback.notSpam(this, m)
         Toast.makeText(this, "${m.displaySender} will get through from now on", Toast.LENGTH_SHORT).show()
+        render()
+    }
+
+    private fun reportSpam(m: LoggedMessage) {
+        Feedback.reportSpam(this, m.sender, m.number, m.text, m.receivedAt)
+        MessageLog.markReported(this, m.id)
+        Toast.makeText(this, "Reported. Texts like this will be squelched.", Toast.LENGTH_SHORT).show()
         render()
     }
 
@@ -378,5 +431,9 @@ class MainActivity : Activity() {
     private companion object {
         /** How long a step's "Done!" stays up before moving on. */
         const val CELEBRATE_MS = 1500L
+        /** How many recent messages the main screen lists. */
+        const val RECENT_SHOWN = 50
+
+        val timeFormat = SimpleDateFormat("MMM d, h:mm a", Locale.US)
     }
 }

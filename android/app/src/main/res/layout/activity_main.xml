@@ -118,10 +118,33 @@
                 android:visibility="gone" />
 
             <TextView
-                android:id="@+id/spam_header"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
+                android:text="Recent messages"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Every text Squelch has seen. Tap Spam on one that got through: Squelch blocks that sender and learns to quietly block similar texts."
+                android:textSize="14sp" />
+
+            <!-- Filled in code: one card per recent message, newest first. -->
+            <LinearLayout
+                android:id="@+id/recent_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/spam_header"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
