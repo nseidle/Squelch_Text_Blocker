@@ -55,7 +55,7 @@
 
         <Button
             android:id="@+id/spam_not_spam"
-            style="?android:attr/borderlessButtonStyle"
+            style="@style/SquelchButton.Borderless"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Not spam" />

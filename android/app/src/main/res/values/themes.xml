@@ -4,5 +4,26 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">@android:color/white</item>
         <item name="android:windowBackground">@android:color/white</item>
+        <!-- Squash orange from the icon: buttons, links, and controls -->
+        <item name="android:colorPrimary">@color/squash_orange</item>
+        <item name="android:colorPrimaryDark">@color/squash_orange_dark</item>
+        <item name="android:colorAccent">@color/squash_orange_dark</item>
+        <item name="android:colorButtonNormal">@color/squash_orange</item>
+        <item name="android:buttonStyle">@style/SquelchButton</item>
+    </style>
+
+    <style name="SquelchButton" parent="android:Widget.Material.Button.Colored">
+        <item name="android:textColor">@color/night_plum</item>
+    </style>
+
+    <!-- Text-only buttons (Spam, Not spam, secondary actions) in the accent color -->
+    <style name="SquelchButton.Borderless" parent="android:Widget.Material.Button.Borderless.Colored">
+        <item name="android:textColor">@color/squash_orange_dark</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <!-- Line the text up with the content around it -->
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
     </style>
 </resources>

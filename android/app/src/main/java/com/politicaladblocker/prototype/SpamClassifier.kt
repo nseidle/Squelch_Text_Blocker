@@ -3,6 +3,7 @@ package com.politicaladblocker.prototype
 import android.content.Context
 import org.json.JSONObject
 import java.io.File
+import kotlin.math.exp
 
 /**
  * The on-device spam model: the built-in starter model (trained from assets/starter_corpus.tsv)
@@ -15,6 +16,9 @@ object SpamClassifier {
 
     /** One report or correction counts as much as this many starter examples. */
     private const val USER_WEIGHT = 2.0
+
+    /** Weaker signals barely move a score, so the rules screen leaves them out. */
+    private const val MIN_SIGNAL_SHOWN = 1.5
 
     private const val CORPUS_ASSET = "starter_corpus.tsv"
     private const val USER_MODEL_FILE = "user_model.json"
@@ -38,6 +42,29 @@ object SpamClassifier {
         val reasons = result.topReasons.mapNotNull(Features::describe).distinct().take(3)
         return Verdict(result.spamProbability, reasons)
     }
+
+    /** A word, phrase, link, or number pattern the model treats as a sign of spam. */
+    data class Signal(val description: String, val timesMoreLikely: Double)
+
+    /**
+     * The model's strongest spam signals, as the user would read them. With [learnedOnly], just the
+     * ones that came from the user's own reports.
+     */
+    @Synchronized
+    fun spamSignals(context: Context, limit: Int, learnedOnly: Boolean = false): List<Signal> {
+        val learned = userModel(context).spamCounts.keys
+        return model(context).spamSignals()
+            .filter { (feature, _) -> !learnedOnly || feature in learned }
+            .mapNotNull { (feature, evidence) -> Features.describe(feature)?.let { Signal(it, exp(evidence)) } }
+            .filter { it.timesMoreLikely >= MIN_SIGNAL_SHOWN }
+            .distinctBy { it.description }
+            .take(limit)
+    }
+
+    /** How many example texts the built-in starter model was trained on: (spam, wanted). */
+    @Synchronized
+    fun starterExampleCounts(context: Context): Pair<Int, Int> =
+        starterModel(context).let { it.spamDocs.toInt() to it.hamDocs.toInt() }
 
     /** Teach the model from the user's feedback. [undo] removes an earlier lesson. */
     @Synchronized

@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Icon palette (see the icon spec) -->
+    <color name="ic_launcher_background">#F6EEE3</color>
+    <color name="squash_orange">#F28C28</color>
+    <color name="squash_orange_dark">#E8701A</color>
+    <color name="cream">#F6EEE3</color>
+    <color name="night_plum">#1E1922</color>
 </resources>

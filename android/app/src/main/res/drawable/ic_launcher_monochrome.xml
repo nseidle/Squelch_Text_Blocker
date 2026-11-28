@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-color Squelch glyph for Android 13+ themed icons, converted from
+     squelch-icon-monochrome.svg. The pointer is cut out of the knob (even-odd fill). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+
+    <group
+        android:scaleX="0.62"
+        android:scaleY="0.62"
+        android:translateX="512"
+        android:translateY="512">
+        <group
+            android:translateX="-512"
+            android:translateY="-506">
+
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="20.0" android:pathData="M259.1,676.0 L233.1,691.0" />
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="20.8" android:pathData="M221.6,560.5 L186.3,564.2" />
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="21.6" android:pathData="M234.3,439.8 L195.3,427.1" />
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="22.4" android:pathData="M295.0,334.6 L260.4,303.5" />
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="23.2" android:pathData="M393.2,263.2 L372.1,215.7" />
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="24.0" android:pathData="M512.0,238.0 L512.0,180.5" />
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="24.8" android:pathData="M630.8,263.2 L656.4,205.7" />
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="25.6" android:pathData="M729.0,334.6 L779.9,288.8" />
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="26.4" android:pathData="M789.7,439.8 L860.1,416.9" />
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="27.2" android:pathData="M802.4,560.5 L881.5,568.8" />
+            <path android:strokeColor="#000000" android:strokeLineCap="round" android:strokeWidth="28.0" android:pathData="M764.9,676.0 L838.5,718.5" />
+
+            <path android:fillColor="#000000" android:pathData="M487.7,760.7 L312.7,837.0 L369.2,712.8 Z" />
+
+            <!-- Knob with the pointer (a 42-wide capsule) cut out -->
+            <path
+                android:fillColor="#000000"
+                android:fillType="evenOdd"
+                android:pathData="M272,530 A240,240 0 1,0 752,530 A240,240 0 1,0 272,530 Z
+                    M449.8,590.19 L352.8,646.19 A21,21 0 0,1 331.8,609.81 L428.8,553.81 A21,21 0 0,1 449.8,590.19 Z" />
+        </group>
+    </group>
+</vector>
