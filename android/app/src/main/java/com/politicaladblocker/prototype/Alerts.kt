@@ -33,7 +33,8 @@ object Alerts {
         val original = sbn.notification
         val id = sbn.key.hashCode()
         val builder = Notification.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.sym_action_chat)
+            .setSmallIcon(R.drawable.ic_stat_squelch)
+            .setColor(context.getColor(R.color.squash_orange))
             .setContentTitle(msg.displaySender)
             .setContentText(msg.text)
             .setStyle(Notification.BigTextStyle().bigText(msg.text))
@@ -73,7 +74,8 @@ object Alerts {
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val notification = Notification.Builder(context, SETUP_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_warning)
+            .setSmallIcon(R.drawable.ic_stat_squelch)
+            .setColor(context.getColor(R.color.squash_orange))
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))

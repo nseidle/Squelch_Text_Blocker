@@ -59,6 +59,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.step_action).setOnClickListener { onStepAction() }
         findViewById<Button>(R.id.step_secondary).setOnClickListener { onStepSecondary() }
         findViewById<Button>(R.id.status_action).setOnClickListener { statusFix?.invoke() }
+        findViewById<Button>(R.id.show_rules).setOnClickListener {
+            startActivity(Intent(this, RulesActivity::class.java))
+        }
         Watchdog.schedule(this)
     }
 

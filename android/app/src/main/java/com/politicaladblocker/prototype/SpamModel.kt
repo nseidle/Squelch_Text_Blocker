@@ -120,6 +120,11 @@ class NaiveBayes {
         return ln((s + ALPHA) / (spamTotal + v)) - ln((h + ALPHA) / (hamTotal + v))
     }
 
+    /** Features that point toward spam, strongest first, with their log-likelihood ratio. */
+    fun spamSignals(): List<Pair<String, Double>> =
+        spamCounts.keys.mapNotNull { f -> evidence(f)?.takeIf { it > 0 }?.let { f to it } }
+            .sortedByDescending { it.second }
+
     data class Score(val spamProbability: Double, val topReasons: List<String>)
 
     fun score(features: Set<String>): Score {
