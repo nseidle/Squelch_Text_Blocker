@@ -21,6 +21,23 @@ class PrototypeSettings(context: Context) {
         if (allowedSenders.none { SpamRules.sameSender(it, sender) }) setLines(KEY_ALLOWED, allowedSenders + sender)
     }
 
+    /** Texts containing any of these phrases are squelched. Starts with [DEFAULT_BLOCK_PHRASES]. */
+    val blockPhrases: List<String>
+        get() = if (prefs.contains(KEY_PHRASES)) lines(prefs.getString(KEY_PHRASES, "")!!) else DEFAULT_BLOCK_PHRASES
+
+    fun addBlockPhrase(phrase: String) {
+        val clean = phrase.trim().replace(Regex("\\s+"), " ")
+        if (clean.isEmpty() || blockPhrases.any { it.equals(clean, ignoreCase = true) }) return
+        setLines(KEY_PHRASES, blockPhrases + clean)
+    }
+
+    fun removeBlockPhrase(phrase: String) = setLines(KEY_PHRASES, blockPhrases - phrase)
+
+    /** Whether the spam model starts from the built-in examples, or learns only from this user's reports. */
+    var useStarterModel: Boolean
+        get() = prefs.getBoolean(KEY_USE_STARTER, true)
+        set(value) = prefs.edit().putBoolean(KEY_USE_STARTER, value).apply()
+
     private fun setLines(key: String, values: List<String>) =
         prefs.edit().putString(key, values.joinToString("\n")).apply()
 
@@ -64,6 +81,12 @@ class PrototypeSettings(context: Context) {
 
     companion object {
         const val UNKNOWN_IMPORTANCE = Int.MIN_VALUE
+
+        /** Phrases almost never seen in a wanted text; the user can remove them or add their own. */
+        val DEFAULT_BLOCK_PHRASES = listOf("business loan", "legal fund", "free roof checks", "help your business")
+
+        private const val KEY_PHRASES = "block_phrases"
+        private const val KEY_USE_STARTER = "use_starter_model"
 
         private const val KEY_SENDERS = "senders"
         private const val KEY_ALLOWED = "allowed_senders"

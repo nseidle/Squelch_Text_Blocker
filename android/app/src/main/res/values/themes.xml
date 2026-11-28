@@ -16,6 +16,28 @@
         <item name="android:textColor">@color/night_plum</item>
     </style>
 
+    <!-- A tappable section on the main screen, e.g. "Recent Messages (5)  ›" -->
+    <style name="NavRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:drawableEnd">@drawable/ic_chevron</item>
+        <item name="android:drawableTint">@color/squash_orange_dark</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingTop">22dp</item>
+        <item name="android:paddingBottom">22dp</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="NavDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">#1F000000</item>
+    </style>
+
     <!-- Text-only buttons (Spam, Not spam, secondary actions) in the accent color -->
     <style name="SquelchButton.Borderless" parent="android:Widget.Material.Button.Borderless.Colored">
         <item name="android:textColor">@color/squash_orange_dark</item>

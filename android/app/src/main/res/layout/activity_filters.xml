@@ -11,7 +11,7 @@
         android:padding="24dp">
 
         <Button
-            android:id="@+id/rules_back"
+            android:id="@+id/back"
             style="@style/SquelchButton.Borderless"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -20,13 +20,13 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Filter rules"
+            android:text="Message Filters"
             android:textSize="24sp"
             android:textStyle="bold" />
 
         <!-- Filled in code: the rules Squelch is applying right now. -->
         <LinearLayout
-            android:id="@+id/rules_content"
+            android:id="@+id/filters_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />

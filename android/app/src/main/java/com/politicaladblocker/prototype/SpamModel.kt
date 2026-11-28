@@ -13,6 +13,19 @@ object Features {
     private val MONEY = Regex("""\$\s?\d[\d,]*(?:\.\d+)?\s?(?:k|m|mil|million)?\b""")
     private val WORD = Regex("""[a-z0-9]+""")
 
+    /**
+     * Filler words that show up in every kind of text. On their own they only reflect how long the
+     * training texts were, not whether they were spam, so they aren't features (phrases that contain
+     * them still are, e.g. "chip in").
+     */
+    private val STOP_WORDS = setOf(
+        "a", "also", "am", "an", "and", "are", "as", "at", "be", "been", "but", "by", "did", "do",
+        "does", "even", "for", "from", "had", "has", "have", "he", "her", "him", "his", "if", "im",
+        "in", "is", "it", "its", "like", "me", "more", "my", "of", "on", "or", "our", "she", "so",
+        "that", "the", "their", "them", "there", "they", "this", "to", "us", "was", "we", "were",
+        "which", "who", "with",
+    )
+
     fun extract(text: String?, sender: String?): Set<String> {
         val out = LinkedHashSet<String>()
         // NFKC folds stylized Unicode (𝗯𝗼𝗹𝗱, 𝘪𝘵𝘢𝘭𝘪𝘤) and full-width text back to plain letters.
@@ -37,7 +50,7 @@ object Features {
             .map { if (it.all(Char::isDigit)) "<num>" else it }
             .filter { it.length >= 2 }
             .toList()
-        out += words
+        out += words.filter { it !in STOP_WORDS }
         words.zipWithNext { a, b -> "$a $b" }.forEach { out += it }
 
         val digits = sender.orEmpty().filter(Char::isDigit)

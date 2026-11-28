@@ -1,5 +1,7 @@
 package com.politicaladblocker.prototype
 
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -42,6 +44,18 @@ class SpamModelTest {
         val wronglyBlocked = scored.count { (e, p) -> !e.spam && p >= t }
         assertTrue("catch at least 85% of unseen spam", caught >= 0.85 * spamTotal)
         assertTrue("block at most 1 unseen wanted text", wronglyBlocked <= 1)
+    }
+
+    @Test
+    fun blockedPhrases() {
+        val phrases = PrototypeSettings.DEFAULT_BLOCK_PHRASES
+        assertEquals("help your business", SpamRules.matchedPhrase(phrases, "Would 164,000 help YOUR business right now?"))
+        assertEquals("legal fund", SpamRules.matchedPhrase(phrases, "Chip in to his legal-fund today"))
+        assertEquals("business loan", SpamRules.matchedPhrase(phrases, "𝗕𝘂𝘀𝗶𝗻𝗲𝘀𝘀 𝗟𝗼𝗮𝗻 approved"))
+        // Whole words only, so a phrase doesn't fire inside other words.
+        assertNull(SpamRules.matchedPhrase(listOf("loan"), "The library has a loaner laptop"))
+        assertNull(SpamRules.matchedPhrase(phrases, "Can you help with my business plan?"))
+        assertNull(SpamRules.matchedPhrase(phrases, null))
     }
 
     /** New texts written for this test, not in the training data. */

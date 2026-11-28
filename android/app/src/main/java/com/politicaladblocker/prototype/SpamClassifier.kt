@@ -76,8 +76,22 @@ object SpamClassifier {
         saveUserModel(context)
     }
 
+    /** Forgets every Spam / Not spam lesson; the model goes back to the built-in examples (if used). */
+    @Synchronized
+    fun forgetLearning(context: Context) {
+        File(context.filesDir, USER_MODEL_FILE).delete()
+        user = null
+        combined = null
+    }
+
+    /** Call after the user switches the built-in examples on or off. */
+    @Synchronized
+    fun reload() {
+        combined = null
+    }
+
     private fun model(context: Context): NaiveBayes = combined ?: NaiveBayes().also {
-        it.addAll(starterModel(context))
+        if (PrototypeSettings(context).useStarterModel) it.addAll(starterModel(context))
         it.addAll(userModel(context))
         combined = it
     }

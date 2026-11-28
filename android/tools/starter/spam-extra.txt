@@ -1,4 +1,4 @@
-# Unwanted texts for the starter model, written for Squelch (public domain), to complement the
+# Unwanted texts for the starter model, written for Squelch (MIT license), to complement the
 # maintainer's real samples: fundraising from across the political spectrum (Squelch is
 # nonpartisan), common scams, and cold sales pitches. One message per line; # lines are ignored.
 PATRIOT ALERT: President Trump needs you NOW! Chip in $10 before midnight to defend America: trump-action.com/l/x8Kd2 Reply STOP to quit

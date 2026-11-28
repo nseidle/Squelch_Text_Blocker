@@ -137,59 +137,31 @@
                 android:layout_height="wrap_content"
                 android:visibility="gone" />
 
-            <Button
-                android:id="@+id/show_rules"
-                style="@style/SquelchButton.Borderless"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="See filter rules ›" />
+            <!-- The three sections; each opens its own screen. -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="24dp"
+                android:background="#1F000000" />
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Recent messages"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:id="@+id/nav_recent"
+                style="@style/NavRow" />
+
+            <View style="@style/NavDivider" />
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Every text Squelch has seen. Tap Spam on one that got through: Squelch blocks that sender and learns to quietly block similar texts."
-                android:textSize="14sp" />
+                android:id="@+id/nav_squelched"
+                style="@style/NavRow" />
 
-            <!-- Filled in code: one card per recent message, newest first. -->
-            <LinearLayout
-                android:id="@+id/recent_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="vertical" />
+            <View style="@style/NavDivider" />
 
             <TextView
-                android:id="@+id/spam_header"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:id="@+id/nav_filters"
+                style="@style/NavRow"
+                android:text="Message Filters" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Messages Squelch kept quiet. Tap Not spam to let that sender through from now on. Messages stay in your messaging app either way."
-                android:textSize="14sp" />
-
-            <!-- Filled in code: one card per spam message, newest first. -->
-            <LinearLayout
-                android:id="@+id/spam_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="vertical" />
+            <View style="@style/NavDivider" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
