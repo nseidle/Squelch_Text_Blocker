@@ -355,6 +355,7 @@ Everything runs locally. The **only** network use is the optional download of th
 | 2026-11-28 | **License changed to MIT** | Owner wants reuse and resale allowed, with attribution required |
 | 2026-11-28 | Starter model v2: filler-word unigrams dropped; anonymizer removes names instead of writing "friend"; +36 real spam and +14 real wanted texts (from the owner's Archived and Spam folders, hand-anonymized) and +14 hand-written wanted texts. Leave-one-out at 95%: 88% of spam caught, 0/205 wanted blocked | "but", "friend", "like" were top spam signals: an anonymizer artifact and text-length bias |
 | 2026-11-28 | Blocked phrases (defaults: business loan, legal fund, free roof checks, help your business), user-editable; switch to train the model without the built-in examples; "Forget what Squelch learned" | Owner wants some phrases blocked from day one, and users free to train their own model |
+| 2026-11-28 | History rewritten to remove the maintainer's personal details; pre-commit and commit-msg hooks (`.githooks/`) block terms listed in the local, untracked `.git/info/private-terms`; corpus builder gained `-Phones` | Personal details had been committed as a script usage example and inside a sample text |
 | 2026-11-28 | Main screen is three sections: Recent Messages (n), Squelched Messages (n), Message Filters, each its own screen | Simpler main screen |
 
 ---

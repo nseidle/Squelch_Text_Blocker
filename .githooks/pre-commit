@@ -1,0 +1,20 @@
+#!/bin/sh
+# Blocks a commit that adds any of the maintainer's private terms to a file or a file name.
+. "$(dirname "$0")/private-terms.sh"
+
+terms=$(mktemp)
+trap 'rm -f "$terms"' EXIT
+load_private_terms "$terms" || exit 0
+
+# Added lines only, so a commit that removes a term isn't blocked.
+added=$(git diff --cached -U0 --no-color --no-ext-diff --diff-filter=ACMR |
+    grep '^+' | grep -v '^+++ ' | match_private_terms "$terms")
+names=$(git diff --cached --name-only --diff-filter=ACMR | match_private_terms "$terms")
+
+if [ -n "$added$names" ]; then
+    echo "Commit blocked: the staged changes contain private details." >&2
+    [ -n "$names" ] && printf '  file name: %s\n' $names >&2
+    [ -n "$added" ] && echo "$added" | cut -c1-160 | sed 's/^/  /' >&2
+    private_terms_help
+    exit 1
+fi

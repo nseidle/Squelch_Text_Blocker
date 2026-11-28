@@ -1,0 +1,15 @@
+#!/bin/sh
+# Blocks a commit message that contains any of the maintainer's private terms.
+. "$(dirname "$0")/private-terms.sh"
+
+terms=$(mktemp)
+trap 'rm -f "$terms"' EXIT
+load_private_terms "$terms" || exit 0
+
+found=$(grep -v '^#' "$1" | match_private_terms "$terms")
+if [ -n "$found" ]; then
+    echo "Commit blocked: the commit message contains private details." >&2
+    echo "$found" | sed 's/^/  /' >&2
+    private_terms_help
+    exit 1
+fi
