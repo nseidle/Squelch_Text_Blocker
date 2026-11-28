@@ -1,0 +1,181 @@
+# Ordinary, wanted texts for the starter model (one message per line; # lines are ignored).
+# Written for Squelch; public domain. Includes automated texts people want (codes, alerts,
+# reminders) and personal texts that mention money, politics, or "chip in", so the model learns
+# fundraising patterns rather than topics.
+Hey, are we still on for dinner at 7? I can grab bread on the way.
+Running about 10 minutes late, sorry!
+Can you pick up milk and eggs on your way home?
+Happy birthday!! Hope you have an amazing day 🎉
+Thanks for having us over last night, the kids had a blast
+What time does the game start tomorrow?
+Call me when you get a chance, nothing urgent
+I left my charger at your place, can I grab it tomorrow?
+Mom wants to know if you're coming for Thanksgiving
+Did you see the photos I sent? The one of the dog is hilarious
+On my way, be there in 15
+Can you send me the address again?
+Just landed, grabbing my bag now
+Love you, drive safe
+Are you free Saturday morning to help me move the couch?
+The plumber is coming between 1 and 3, can someone be home?
+Want to grab lunch this week? Thursday works for me
+I'm outside
+Thanks so much, I really appreciate it
+Let me know when you're home
+Can you chip in $20 for Mom's birthday gift? Venmo me whenever
+We're all chipping in for pizza at the office, you in?
+Did you vote yet? Polls close at 7 and the line at the library is short right now
+That debate last night was wild. Did you watch it?
+I'm voting yes on the school bond, what do you think about it?
+Trump was all over the news again today lol
+Are you going to the city council meeting about the new bike lanes?
+The special election is next Tuesday, don't forget to drop off your ballot
+I donated to the food bank drive at work, they're matching donations this week
+Can you believe how many political texts we're getting? So annoying
+My sister is running for school board, I'm helping her knock doors Saturday
+Want to come to the Democratic party potluck with me? Free food
+My uncle won't stop talking about the Republican primary at dinner
+Reminder that we're carpooling to the rally downtown at 5
+The kids have a half day Friday, can you do pickup at 12:30?
+Practice is moved to the north field tonight
+Can you send me the recipe for that chili? It was so good
+The dog threw up on the rug again 🙄
+I'm at the store, do we need anything else?
+We just got home, thanks for watching the kids
+Good luck on your interview today! You've got this
+Are you still selling your bike? My nephew might want it
+How was the doctor appointment?
+Grandma is doing much better, they're sending her home tomorrow
+I'll bring the cooler and chairs for the beach
+Let's do a video call Sunday so the kids can say hi
+Your package came to our house by mistake, I'll drop it off later
+Did you remember to pay the electric bill?
+The car is making that noise again, can you take a look?
+Tickets are $45 each, I can buy them now if you're in
+I owe you $12 for lunch, sending it now
+Sent you $30 on Venmo for the concert tickets
+Can you cover my shift Saturday? I'll take your Tuesday
+Meeting moved to 3pm, same room
+Can you review the draft before I send it to the client?
+The server is down again, IT is looking at it
+Great job on the presentation today
+I'm working from home tomorrow, call my cell if you need me
+Quick question about the invoice, do you have a minute?
+The shipment from the supplier is delayed until Monday
+Lunch is on me today, team hit the goal 🎉
+Please sign the form for the field trip and send it back tomorrow
+Book club is at my place this month, 7pm Wednesday
+Are we still doing the hike Saturday? Weather looks good
+The coffee shop on Main closed, want to try the new place instead?
+Happy anniversary you two! ❤️
+Congrats on the new job!! So proud of you
+Can you feed the cat while we're away next weekend?
+I found your keys, they were in the couch
+Remind me to call the bank tomorrow
+Heading to bed, talk tomorrow
+lol yes
+ok sounds good
+Thank you!
+See you soon
+Where are you?
+Can you talk?
+Yes please
+No worries at all
+Your Google verification code is 482913
+G-382711 is your Google verification code.
+Your Microsoft account security code is 5521. Don't share this code with anyone.
+Your Apple ID code is: 663104. Do not share it with anyone.
+Use 918273 to verify your Facebook account
+Your WhatsApp code: 512-604. Don't share this code with others
+Your verification code is 774201. It expires in 10 minutes.
+Chase: Your one-time code is 40519. Never share this code. Chase will never call you to ask for it.
+Wells Fargo: A purchase of $54.23 at SAFEWAY was made on your card ending 1234. Reply STOP to end alerts.
+Bank of America: Your account balance is $1,245.67 as of 10/14. Reply STOP to stop alerts.
+Capital One: Did you make a $212.50 purchase at BEST BUY? Reply YES or NO. Reply STOP to opt out.
+Discover: Your payment of $150.00 was received. Thank you!
+Your Amazon package was delivered. It was handed to a resident.
+Amazon: Your package with 2 items will arrive today between 2pm and 6pm. Track at amazon.com/orders
+UPS: Your package will be delivered today. Track at ups.com
+FedEx: Your package is scheduled for delivery tomorrow by 8pm. Reply STOP to opt out.
+USPS: Your item was delivered in or at the mailbox at 1:24 pm.
+Your Walgreens prescription is ready for pickup. Reply STOP to opt out.
+CVS Pharmacy: Your prescription is ready for pickup at your store. Text STOP to opt out.
+Reminder: You have an appointment with Dr. Patel on 10/18 at 9:30 AM. Reply C to confirm or R to reschedule. Reply STOP to opt out.
+Your dental cleaning is tomorrow at 2:00 PM. Reply Y to confirm.
+Your vet appointment for Max is Thursday at 4:15 PM. Reply C to confirm.
+Your table at Luigi's is ready! Please check in with the host.
+Your Uber driver, Carlos, is arriving in a Toyota Camry.
+Your DoorDash order is on its way and will arrive in about 12 minutes
+Your Lyft is here. Look for the blue Honda Civic.
+United: Flight UA1234 to Denver is on time, departing 6:05 PM from gate B12.
+Southwest Airlines: Your flight is delayed. New departure time 7:40 PM.
+Delta: Your boarding pass is ready. View it at delta.com
+School District Alert: School is closed today due to snow. Stay safe.
+Reminder: Picture day is Thursday. Order forms are in your child's folder.
+Xcel Energy: We are aware of an outage in your area. Estimated restoration 4:30 PM.
+City Alert: Street sweeping on your block tomorrow 8am-noon. Please move your car.
+Weather Alert: Winter storm warning in effect until 6 AM. Avoid travel if possible.
+Your library hold "Project Hail Mary" is ready for pickup. Reply STOP to opt out.
+Your car is ready for pickup at Main Street Auto. Total due $389.42.
+Your order #4821 from Target is ready for pickup.
+Venmo: Sarah paid you $25.00 for "pizza 🍕"
+Your Spotify payment was successful. Thanks for listening!
+Comcast: Your bill of $89.99 is due on 10/20. Pay at xfinity.com
+Verizon: Your bill is ready. Amount due $72.15 on 11/02.
+T-Mobile: You have used 80% of your high-speed data. Reply STOP to opt out of alerts.
+Your Lowe's order is ready for curbside pickup. Reply HERE when you arrive.
+Your ballot has been received by the county clerk. Thank you for voting!
+County Elections: Your mail ballot was accepted and will be counted.
+Your Costco photo order is ready for pickup.
+Peloton: Your bike delivery is scheduled for Saturday between 8 AM and 12 PM.
+Your Instacart shopper is picking your items now
+Your Ring doorbell detected motion at your Front Door
+Hi this is Jen from Dr. Lee's office, we have an opening tomorrow at 10 if you want to move your appointment up
+This is a reminder from Sunshine Dental. We look forward to seeing you Monday at 11 AM.
+Hey it's Mike from the HOA, the pool will be closed Saturday for repairs
+Hi, this is your contractor Dave. The tile came in, we can start Monday if that works
+Your Zelle payment of $40.00 to John was sent.
+Your PayPal verification code is 330291. Don't share it.
+Your Netflix sign-in code is 7742. If you didn't request this, change your password.
+Coach Sam: Great game today! Team photos are next Saturday at 9
+Hi! It's Emily from the property management office. Your lease renewal is ready to sign.
+It's $25 per person for the brunch, I'll collect at the table
+I paid $40 for the parking, can you Venmo me half?
+Dinner was $86 total, I got it, you get next time
+The concert tickets went up to $60, still want to go?
+The kids' soccer fee is $75, due by Friday
+The plumber quoted $350 to fix the water heater
+Rent is going up $50 next month, ugh
+Found a used bike for $120 on Marketplace, going to look at it tonight
+Can you lend me $20 until Friday? Left my wallet at home
+Chase: A $1,250.00 deposit was made to your checking account ending 4421.
+Chase Fraud Alert: Did you attempt a $89.40 purchase at TARGET? Reply YES or NO. Msg&data rates may apply. Reply STOP to opt out.
+Citi: A charge of $312.08 at DELTA AIR was made on your card. Reply STOP to end alerts.
+American Express: Your payment of $500.00 has been received. Reply STOP to opt out.
+US Bank: Your available balance is below $100.00. Reply STOP to stop alerts.
+Navy Federal: Did you use your card for $64.20 at SHELL OIL? Reply Y for yes or N for no.
+Your Venmo payment of $18.50 to Mark was completed
+BallotTrax: Your ballot has been mailed. Watch your mailbox!
+BallotTrax: Your ballot has been accepted and will be counted. Thank you for voting!
+Your county clerk received your mail ballot on 10/22. No further action is needed.
+Reminder from the County Clerk: Ballots must be received by 7 PM on Election Day. Drop boxes are open 24/7.
+Hey, I dropped my ballot off this morning, the drop box at the library was easy
+Did you get your ballot in the mail yet? Mine came today
+Who are you voting for in the school board race? I can't decide
+The election results should be in by tonight, want to watch together?
+My dad is volunteering as an election judge again this year
+Reply YES to confirm your appointment on Tuesday at 3 PM, or call us to reschedule.
+Your service appointment is confirmed for Friday 8-10 AM. Reply C to confirm or STOP to opt out.
+Hi, this is Tom from Ace Plumbing, I'm about 15 minutes out
+This is Sarah from the dentist, just confirming your cleaning tomorrow at 10. Reply YES to confirm.
+Hey it's Jake, the electrician. I can come by Thursday afternoon to finish the outlets
+Hi, it's Maria from the school office. Your son left his lunchbox, it's at the front desk
+The landscaper is coming Monday to do the fall cleanup, can you leave the side gate open?
+Hi, this is Dr. Kim's office returning your call. Please call us back at your convenience.
+Can you text me your email so I can send you the photos?
+What's your email? I want to forward you the flight details
+The fundraiser for the school is Saturday, I'm baking cookies for the bake sale
+We raised $2,000 for the animal shelter at the 5K this morning!
+Thanks for donating to the coat drive, the kids will love them
+The church potluck is Sunday after the service, bring a side dish
+Your tax return was accepted by the IRS. Expect your refund in about 3 weeks.
