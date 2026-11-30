@@ -238,12 +238,12 @@ Everything runs locally. The **only** network use is the optional download of th
   - **What it replaces:** names, street address, town (including inside domains), employer.
   - **Links:** cut back to the domain.
   - **Safety check:** the build fails if any redacted term survives.
-- [x] **Starter dataset** (`app/src/main/assets/starter_corpus.tsv`): 346 messages.
+- [x] **Starter dataset** (`app/src/main/assets/starter_corpus.tsv`): 360 messages.
   - **169 spam:** the 107 anonymized samples, plus hand-written fundraising from both parties, scams, and cold sales.
-  - **177 wanted:** hand-written personal texts, codes, alerts, and reminders, including texts that mention money, ballots, and "chip in".
+  - **191 wanted:** hand-written personal texts, codes, alerts, and reminders, including texts that mention money, ballots, and "chip in".
   - **Sources:** `tools/starter/`.
 - [x] **Evaluation** (`SpamModelTest`, leave-one-out, so every text is scored by a model that never saw it):
-  - **At the 95% threshold:** catches **93% of spam** with **1 of 177 wanted texts wrongly blocked**. That one is "chip in $20 for Mom's gift", which would come from a saved contact.
+  - **At the 95% threshold:** catches **86% of spam** (146/169) with **0 of 191 wanted texts wrongly blocked**.
   - **Political and financing spam:** caught almost entirely.
   - **Misses:** mostly one-off scam types (warranty, Medicare, "is this Linda?"). Reports teach these.
 - [ ] Check the model on real incoming texts for a week; tune the threshold.
@@ -357,6 +357,7 @@ Everything runs locally. The **only** network use is the optional download of th
 | 2026-11-28 | Blocked phrases (defaults: business loan, legal fund, free roof checks, help your business), user-editable; switch to train the model without the built-in examples; "Forget what Squelch learned" | Owner wants some phrases blocked from day one, and users free to train their own model |
 | 2026-11-28 | History rewritten to remove the maintainer's personal details; pre-commit and commit-msg hooks (`.githooks/`) block terms listed in the local, untracked `.git/info/private-terms`; corpus builder gained `-Phones` | Personal details had been committed as a script usage example and inside a sample text |
 | 2026-11-28 | Main screen is three sections: Recent Messages (n), Squelched Messages (n), Message Filters, each its own screen | Simpler main screen |
+| 2026-11-30 | The hand-anonymized real texts (36 spam, 14 wanted) were removed from the repo and its history before review; starter corpus is now 169 spam, 191 wanted. Leave-one-out at 95%: 86% of spam caught, 0/191 wanted blocked | Real texts are only added after the owner has reviewed them |
 
 ---
 
