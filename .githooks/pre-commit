@@ -10,9 +10,13 @@ load_private_terms "$terms" || exit 0
 added=$(git diff --cached -U0 --no-color --no-ext-diff --diff-filter=ACMR |
     grep '^+' | grep -v '^+++ ' | match_private_terms "$terms")
 names=$(git diff --cached --name-only --diff-filter=ACMR | match_private_terms "$terms")
+# The author and committer are published with the commit too. Only the name is checked: the
+# GitHub noreply email necessarily contains the account's handle.
+idents=$( (git var GIT_AUTHOR_IDENT; git var GIT_COMMITTER_IDENT) | sed 's/ <.*//' | match_private_terms "$terms")
 
-if [ -n "$added$names" ]; then
+if [ -n "$added$names$idents" ]; then
     echo "Commit blocked: the staged changes contain private details." >&2
+    [ -n "$idents" ] && echo "  author/committer name: $idents (set this repo's user.name)" >&2
     [ -n "$names" ] && printf '  file name: %s\n' $names >&2
     [ -n "$added" ] && echo "$added" | cut -c1-160 | sed 's/^/  /' >&2
     private_terms_help

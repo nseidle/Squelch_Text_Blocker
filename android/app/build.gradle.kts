@@ -18,7 +18,8 @@ android {
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.politicaladblocker.prototype"
+        // Permanent once published on Google Play. The Kotlin namespace above is internal only.
+        applicationId = "app.squelchtext"
         minSdk = 26
         targetSdk = 36
         // Bump both on every build handed to a device; shown at the top of the app.
