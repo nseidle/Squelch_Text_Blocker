@@ -66,6 +66,11 @@ class PrototypeSettings(context: Context) {
         get() = prefs.getLong(KEY_LAST_SILENCE_WARNING, 0)
         set(value) = prefs.edit().putLong(KEY_LAST_SILENCE_WARNING, value).apply()
 
+    /** When the user last opened Squelched Messages; texts blocked after this count toward the icon badge. */
+    var squelchedSeenAt: Long
+        get() = prefs.getLong(KEY_SQUELCHED_SEEN, 0)
+        set(value) = prefs.edit().putLong(KEY_SQUELCHED_SEEN, value).apply()
+
     /** The user said they silenced the SMS app; trusted until a message shows otherwise. */
     val smsSilencedConfirmed: Boolean get() = prefs.getBoolean(KEY_SILENCED_CONFIRMED, false)
 
@@ -96,5 +101,6 @@ class PrototypeSettings(context: Context) {
         private const val KEY_LAST_SMS_SEEN = "last_sms_seen_at"
         private const val KEY_WATCH_STARTED = "watch_started_at"
         private const val KEY_LAST_WATCHDOG_WARNING = "last_watchdog_warning_at"
+        private const val KEY_SQUELCHED_SEEN = "squelched_seen_at"
     }
 }

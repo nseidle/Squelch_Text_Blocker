@@ -23,6 +23,7 @@ class MessagesActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_messages)
         EventLog.init(this)
+        if (showSquelched) PrototypeSettings(this).squelchedSeenAt = System.currentTimeMillis()
         findViewById<Button>(R.id.back).setOnClickListener { finish() }
     }
 
@@ -113,7 +114,6 @@ class MessagesActivity : Activity() {
 
     private fun reportSpam(m: LoggedMessage) {
         Feedback.reportSpam(this, m.sender, m.number, m.text, m.receivedAt)
-        MessageLog.markReported(this, m.id)
         Toast.makeText(this, "Reported. Texts like this will be squelched.", Toast.LENGTH_SHORT).show()
         render()
     }

@@ -51,10 +51,24 @@ object MessageLog {
         save(context, (listOf(entry) + all(context)).take(MAX_MESSAGES))
     }
 
+    /** Labels a text the user reported as spam. */
     @Synchronized
-    fun markReported(context: Context, id: Long) {
-        save(context, all(context).map { if (it.id == id) it.copy(reported = true) else it })
+    fun markReported(context: Context, sender: String?, number: String?, text: String?, receivedAt: Long) {
+        save(context, all(context).map {
+            if (it.matches(sender, number, text, receivedAt)) it.copy(reported = true) else it
+        })
     }
+
+    /** Relabels a text the user marked "Not spam" as let through. */
+    @Synchronized
+    fun markNotSpam(context: Context, sender: String?, number: String?, text: String?, receivedAt: Long) {
+        save(context, all(context).map {
+            if (it.matches(sender, number, text, receivedAt)) it.copy(blockedReason = null, reported = false) else it
+        })
+    }
+
+    private fun LoggedMessage.matches(sender: String?, number: String?, text: String?, receivedAt: Long) =
+        this.receivedAt == receivedAt && this.text == text && this.sender == sender && this.number == number
 
     private fun save(context: Context, messages: List<LoggedMessage>) {
         val array = JSONArray()

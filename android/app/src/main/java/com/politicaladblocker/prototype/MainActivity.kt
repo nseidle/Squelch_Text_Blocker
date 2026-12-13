@@ -2,6 +2,7 @@ package com.politicaladblocker.prototype
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
@@ -53,6 +54,7 @@ class MainActivity : Activity() {
         setupView = findViewById(R.id.setup)
         mainView = findViewById(R.id.main)
         findViewById<TextView>(R.id.version).text = versionLabel()
+        findViewById<View>(R.id.app_icon).setOnClickListener { showAbout() }
 
         findViewById<Button>(R.id.step_action).setOnClickListener { onStepAction() }
         findViewById<Button>(R.id.step_secondary).setOnClickListener { onStepSecondary() }
@@ -86,6 +88,7 @@ class MainActivity : Activity() {
     }
 
     private fun render() {
+        renderBadge()
         if (celebrating) return
         if (checkSilenceOnReturn) {
             checkSilenceOnReturn = false
@@ -308,6 +311,40 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.nav_squelched).text = "Squelched Messages (${SpamBox.all(this).size})"
     }
 
+    /** Texts Squelch blocked since the user last opened Squelched Messages (their own reports don't count). */
+    private fun renderBadge() {
+        val seenAt = settings.squelchedSeenAt
+        val count = SpamBox.all(this).count { !it.trainedAsSpam && it.id > seenAt }
+        val badge = findViewById<TextView>(R.id.blocked_badge)
+        badge.text = if (count > 99) "99+" else count.toString()
+        badge.visibility = if (count > 0) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.app_icon).contentDescription =
+            if (count > 0) "About Squelch. $count new blocked texts." else "About Squelch"
+    }
+
+    private fun showAbout() {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        val installed = SimpleDateFormat("MMM d, yyyy h:mm a", Locale.US).format(Date(info.lastUpdateTime))
+        AlertDialog.Builder(this)
+            .setIcon(R.mipmap.ic_launcher)
+            .setTitle("Squelch")
+            .setMessage(
+                "Version ${info.versionName} (build ${PackageInfoCompat.getLongVersionCode(info)})\n" +
+                    "Installed $installed\n\n" +
+                    "Free and open source under the MIT license. Squelch runs entirely on your phone; " +
+                    "none of your messages are ever transmitted.\n\n$REPO_URL"
+            )
+            .setPositiveButton("View on GitHub") { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
+                } catch (e: Exception) {
+                    Toast.makeText(this, "No browser found", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
     /**
      * Problems that silence real texts come first. After that, setup only proves itself when a real
      * text arrives silently, so until then say we're waiting; if nothing arrives for a day, the SMS
@@ -372,5 +409,7 @@ class MainActivity : Activity() {
     private companion object {
         /** How long a step's "Done!" stays up before moving on. */
         const val CELEBRATE_MS = 1500L
+
+        const val REPO_URL = "https://github.com/nseidle/Squelch_Text_Blocker"
     }
 }
