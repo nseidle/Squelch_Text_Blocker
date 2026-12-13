@@ -4,5 +4,10 @@ apk/
 # Exported real text messages: contain personal data, never commit
 samples/
 
+# Release signing: the upload key and its passwords stay out of the repo
+android/keystore.properties
+*.jks
+*.keystore
+
 # Per-user Claude Code settings
 .claude/settings.local.json

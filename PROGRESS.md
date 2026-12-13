@@ -361,6 +361,7 @@ Everything runs locally. The **only** network use is the optional download of th
 | 2026-12-11 | v0.14.0: main-screen icon opens About with a GitHub link; badge on it counts texts blocked since Squelched Messages was last opened | Launcher icons on Pixel can't show numbers without a notification |
 | 2026-12-12 | Recent Messages keeps every text, blocked and allowed (a brief let-through-only version was dropped before release); reports from the alert and "Not spam" now update the text's label there | Owner wants the full picture in Squelch. Removing blocked texts from Google Messages itself isn't possible for a notification listener (no API; only UI automation via Accessibility would do it) |
 | 2026-12-12 | v0.14.1: the badge's "last seen" time starts at first run instead of 0 | After upgrading, the badge counted every text ever blocked |
+| 2026-12-12 | v1.0.0 (build 22) prepared for Google Play: targetSdk/compileSdk 36; release signing read from an untracked `android/keystore.properties`; Play-style prominent disclosure with "Agree and continue" before notification access; privacy policy (`docs/privacy.md`); store listing text and graphics (`store/`); two corpus rows rewritten to drop a recipient's name and a pitch that described the maintainer's job | Play requires API 36 for new apps and an in-app disclosure for reading message content; the corpus rows were identifying |
 
 ---
 

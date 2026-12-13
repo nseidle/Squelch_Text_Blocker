@@ -1,20 +1,46 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
+// Release signing (the Play upload key) is read from android/keystore.properties, which is never
+// committed: storeFile=<path to .jks>, storePassword=, keyAlias=, keyPassword=. Without it, release
+// builds are left unsigned.
+val keystoreProps = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.reader()?.use { load(it) }
+}
+
 android {
     namespace = "com.politicaladblocker.prototype"
-    compileSdk = 35
-    buildToolsVersion = "35.0.0"
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.politicaladblocker.prototype"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // Bump both on every build handed to a device; shown at the top of the app.
-        versionCode = 21
-        versionName = "0.14.1"
+        versionCode = 22
+        versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        if (keystoreProps.containsKey("storeFile")) {
+            create("upload") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName("upload")
+        }
     }
 
     compileOptions {

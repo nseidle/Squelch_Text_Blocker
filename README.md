@@ -44,7 +44,7 @@ The **Message Filters** screen shows all of this: every rule, every phrase, and 
 
 There's no Play Store release yet. To build and install:
 
-1. Open the `android/` folder in Android Studio (JDK 17, Android SDK 35).
+1. Open the `android/` folder in Android Studio (JDK 17, Android SDK 36).
 2. Plug in your phone with USB debugging on and click **Run**. From the command line, `android/gradlew assembleDebug` builds `apk/Squelch.apk`.
 3. Open Squelch and follow the three setup steps.
 

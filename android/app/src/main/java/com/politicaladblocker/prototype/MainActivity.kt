@@ -165,11 +165,17 @@ class MainActivity : Activity() {
                 "Squelch alerts you when a real message arrives, so it needs permission to show notifications.",
                 "Allow notifications",
             )
+            // Google Play's prominent disclosure: what is read, how it's used, that it stays on the
+            // phone, then an affirmative "Agree" before the user is sent to grant access.
             Step.NOTIFICATION_ACCESS -> Triple(
-                "Allow device & app notifications",
-                "Please allow this app to sit in between your messaging app so that we can silently move " +
-                    "unwanted messages to the spam folder.",
-                "Open notification settings",
+                "Let Squelch read message notifications",
+                "To filter spam, Squelch reads the notifications $smsApp shows for incoming texts, " +
+                    "including who sent each text and what it says.\n\n" +
+                    "Squelch checks each text on your phone, silences the ones that look like spam, and " +
+                    "keeps a list of recent texts inside the app. Your messages are never sent off your " +
+                    "phone or shared with anyone.\n\n" +
+                    "If you agree, turn on notification access for Squelch on the next screen.",
+                "Agree and continue",
             )
             Step.SILENCE_SMS_APP -> Triple(
                 "Silence $smsApp",
