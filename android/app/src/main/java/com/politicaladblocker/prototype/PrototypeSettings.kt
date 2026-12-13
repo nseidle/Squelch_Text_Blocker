@@ -66,9 +66,15 @@ class PrototypeSettings(context: Context) {
         get() = prefs.getLong(KEY_LAST_SILENCE_WARNING, 0)
         set(value) = prefs.edit().putLong(KEY_LAST_SILENCE_WARNING, value).apply()
 
-    /** When the user last opened Squelched Messages; texts blocked after this count toward the icon badge. */
+    /**
+     * When the user last opened Squelched Messages; texts blocked after this count toward the icon badge.
+     * Starts at the first read, so texts blocked before the badge existed don't count.
+     */
     var squelchedSeenAt: Long
-        get() = prefs.getLong(KEY_SQUELCHED_SEEN, 0)
+        get() {
+            if (!prefs.contains(KEY_SQUELCHED_SEEN)) squelchedSeenAt = System.currentTimeMillis()
+            return prefs.getLong(KEY_SQUELCHED_SEEN, 0)
+        }
         set(value) = prefs.edit().putLong(KEY_SQUELCHED_SEEN, value).apply()
 
     /** The user said they silenced the SMS app; trusted until a message shows otherwise. */

@@ -360,6 +360,7 @@ Everything runs locally. The **only** network use is the optional download of th
 | 2026-11-30 | The hand-anonymized real texts (36 spam, 14 wanted) were removed from the repo and its history before review; starter corpus is now 169 spam, 191 wanted. Leave-one-out at 95%: 86% of spam caught, 0/191 wanted blocked | Real texts are only added after the owner has reviewed them |
 | 2026-12-11 | v0.14.0: main-screen icon opens About with a GitHub link; badge on it counts texts blocked since Squelched Messages was last opened | Launcher icons on Pixel can't show numbers without a notification |
 | 2026-12-12 | Recent Messages keeps every text, blocked and allowed (a brief let-through-only version was dropped before release); reports from the alert and "Not spam" now update the text's label there | Owner wants the full picture in Squelch. Removing blocked texts from Google Messages itself isn't possible for a notification listener (no API; only UI automation via Accessibility would do it) |
+| 2026-12-12 | v0.14.1: the badge's "last seen" time starts at first run instead of 0 | After upgrading, the badge counted every text ever blocked |
 
 ---
 
